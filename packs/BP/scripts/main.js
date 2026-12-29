@@ -1,8 +1,12 @@
 import {
   BlockVolume,
   CameraShakeType,
+  CommandPermissionLevel,
+  CustomCommandParamType,
+  CustomCommandStatus,
   GameMode,
   ItemStack,
+  Player,
   world,
   system,
 } from "@minecraft/server";
@@ -135,6 +139,72 @@ const pendingMessages = [];
 let titleBusyUntil = 0;
 const TITLE_FADE_IN = 6;
 const TITLE_FADE_OUT = 14;
+const TITLE_SCENES = {
+  intro: {
+    title: "§8§l第七排水槽 — SUMP 7",
+    subtitle: "§7排水ポンプ停止 — 水位上昇中",
+    fadeIn: 10,
+    stay: 72,
+    fadeOut: 16,
+  },
+  breaker_a: {
+    title: "§a§lブレーカーA 復旧",
+    subtitle: "§7ポンプ室に電気が戻る",
+    fadeIn: 6,
+    stay: 50,
+    fadeOut: 14,
+  },
+  breaker_b: {
+    title: "§a§lブレーカーB 復旧",
+    subtitle: "§7北のシャッターが開く",
+    fadeIn: 6,
+    stay: 50,
+    fadeOut: 14,
+  },
+  breaker_c: {
+    title: "§a§lブレーカーC 復旧",
+    subtitle: "§7南のシャッターが開く",
+    fadeIn: 6,
+    stay: 50,
+    fadeOut: 14,
+  },
+  elevator: {
+    title: "§e§lエレベーター起動",
+    subtitle: "§7扉が開いた。中へ入れ。",
+    fadeIn: 6,
+    stay: 55,
+    fadeOut: 14,
+  },
+  ascent: {
+    title: "§e§l上昇開始",
+    subtitle: "§7エレベーターが地上へ向かう",
+    fadeIn: 6,
+    stay: 55,
+    fadeOut: 14,
+  },
+  success: {
+    title: "§6§l脱出成功！",
+    subtitle: "§fおめでとう！",
+    fadeIn: 6,
+    stay: 52,
+    fadeOut: 14,
+  },
+  lock: {
+    title: "§aロック解除",
+    subtitle: "§7扉が開いた音がする",
+    fadeIn: 6,
+    stay: 52,
+    fadeOut: 14,
+  },
+  caught: {
+    title: "§4§l捕まった…",
+    subtitle: "§7闇にのまれた",
+    fadeIn: 2,
+    stay: 20,
+    fadeOut: 8,
+  },
+};
+let lastTitleScene = "intro";
 let fogWarned = false;
 
 function wd(key) {
@@ -222,6 +292,23 @@ function titleAll(title, subtitle, stayDuration = 50) {
         stayDuration,
         fadeOutDuration: TITLE_FADE_OUT,
         subtitle,
+      });
+    } catch {
+      // ignore
+    }
+  }
+}
+
+function showTitleCard(target, spec) {
+  const players = target ? [target] : world.getPlayers();
+  reserveTitle(spec.fadeIn + spec.stay + spec.fadeOut);
+  for (const player of players) {
+    try {
+      player.onScreenDisplay.setTitle(spec.title, {
+        fadeInDuration: spec.fadeIn,
+        stayDuration: spec.stay,
+        fadeOutDuration: spec.fadeOut,
+        subtitle: spec.subtitle,
       });
     } catch {
       // ignore
@@ -528,6 +615,7 @@ function startGameIfNeeded(player) {
   startTimer();
   setGoal(goalFor(countBreakers(), false), true);
   try {
+    lastTitleScene = "intro";
     reserveTitle(10 + 72 + 16);
     player.onScreenDisplay.setTitle("§8§l第七排水槽 — SUMP 7", {
       fadeInDuration: 10,
@@ -605,14 +693,17 @@ function scheduleHunt(delayTicks) {
 
 function onBreakerReached(n) {
   if (n === 1) {
+    lastTitleScene = "breaker_a";
     titleAll("§a§lブレーカーA 復旧", "§7ポンプ室に電気が戻る", 50);
     playAll("ambient.cave", 0.4, 0.7);
     announce("§8遠くで、何かが動く音がした…");
     scheduleHunt(50);
   } else if (n === 2) {
+    lastTitleScene = "breaker_b";
     titleAll("§a§lブレーカーB 復旧", "§7北のシャッターが開く", 50);
     playAll("block.iron_door.close", 0.35, 0.55);
   } else if (n === 3) {
+    lastTitleScene = "breaker_c";
     titleAll("§a§lブレーカーC 復旧", "§7南のシャッターが開く", 50);
     // Low jumpscare: a shutter slams somewhere behind the player after a beat.
     system.runTimeout(() => {
@@ -645,6 +736,7 @@ function openLiftDoor() {
   }
   goalText = "";
   setGoal(goalFor(countBreakers(), false, true), true);
+  lastTitleScene = "elevator";
   titleAll("§e§lエレベーター起動", "§7扉が開いた。中へ入れ。", 55);
   playAll("block.iron_door.open", 0.7, 0.55);
   playAll("note.pling", 0.55, 0.7);
@@ -679,6 +771,7 @@ function startAscent() {
   run("horror_kit:hunt_stop");
   goalText = "";
   setGoal("脱出中…", true);
+  lastTitleScene = "ascent";
   titleAll("§e§l上昇開始", "§7エレベーターが地上へ向かう", 55);
   playAll("block.iron_door.close", 0.8, 0.7);
   system.runTimeout(() => {
@@ -687,6 +780,7 @@ function startAscent() {
   console.log("[sump7] ascent started");
   system.runTimeout(() => {
     run("escape_kit:success");
+    lastTitleScene = "success";
     reserveTitle(6 + 52 + 14);
     goalText = "";
     setGoal("脱出成功", true);
@@ -764,6 +858,7 @@ function tick() {
       if (openGate(GATES.archive)) {
         setWd(DP.ARCHIVE_OPEN, true);
         console.log("[sump7] archive gate open");
+        lastTitleScene = "lock";
         // The lock UI shows its own title; wait it out before sending chat text.
         reserveTitle(80);
         announce("§7奥で重い扉が開く音がした…");
@@ -856,6 +951,38 @@ function tick() {
   }
 }
 
+system.beforeEvents.startup.subscribe((event) => {
+  event.customCommandRegistry.registerCommand(
+    {
+      name: "sump7:title",
+      description:
+        "Replay an existing SUMP 7 title for screenshots (scene: intro, breaker_a, breaker_b, breaker_c, elevator, ascent, success, lock, caught; omit to replay the last title)",
+      permissionLevel: CommandPermissionLevel.Any,
+      cheatsRequired: false,
+      optionalParameters: [
+        { name: "scene", type: CustomCommandParamType.String },
+      ],
+    },
+    (origin, sceneRaw) => {
+      const requested = sceneRaw
+        ? String(sceneRaw).trim().toLowerCase()
+        : lastTitleScene || "intro";
+      const spec = TITLE_SCENES[requested];
+      if (!spec) {
+        return {
+          status: CustomCommandStatus.Failure,
+          message:
+            "Unknown scene. Use: intro, breaker_a, breaker_b, breaker_c, elevator, ascent, success, lock, caught",
+        };
+      }
+      const source = origin.sourceEntity;
+      const target = source instanceof Player ? source : undefined;
+      system.run(() => showTitleCard(target, spec));
+      return { status: CustomCommandStatus.Success };
+    }
+  );
+});
+
 world.afterEvents.worldLoad.subscribe(() => {
   goalText = "";
   escaped = wd(DP.ESCAPED) === true;
@@ -868,6 +995,7 @@ world.afterEvents.worldLoad.subscribe(() => {
   silhouetteCooldown = false;
   pendingMessages.length = 0;
   titleBusyUntil = 0;
+  lastTitleScene = "intro";
   fogApplied.clear();
   playerZones.clear();
   fogWarned = false;

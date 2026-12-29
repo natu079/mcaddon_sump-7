@@ -17,13 +17,15 @@ const BREAKERS = [
   { label: "冷凍倉庫", x: -4, y: 102, z: -39 },
 ];
 const ARCHIVE_LOCK = { x: 17, y: 102, z: 1 };
-const FINAL_SWITCH = { x: 8, y: 102, z: 35 };
+const FINAL_SWITCH = { x: 5, y: 102, z: 35 };
 
 const GATES = {
   archive: { from: { x: 19, y: 101, z: 2 }, to: { x: 19, y: 103, z: 4 } },
   north: { from: { x: -9, y: 101, z: -24 }, to: { x: -7, y: 105, z: -24 } },
   exit: { from: { x: 7, y: 101, z: 22 }, to: { x: 9, y: 105, z: 22 } },
 };
+const LIFT_DOOR = { from: { x: 7, y: 101, z: 35 }, to: { x: 9, y: 103, z: 35 } };
+const LIFT_CAR = { x1: 6, x2: 10, z1: 36, z2: 40 };
 
 // Glass water gauge in the hub north wall: window z=-6, shaft z=-7.
 const WATER = { x1: 3, x2: 4, z: -7, baseY: 101, maxY: 104, maxLayers: 4 };
@@ -114,6 +116,7 @@ const DP = {
   ARCHIVE_OPEN: "sump7:archive_open",
   NORTH_OPEN: "sump7:north_open",
   EXIT_OPEN: "sump7:exit_open",
+  LIFT_OPEN: "sump7:lift_open",
   ESCAPED: "sump7:escaped",
 };
 
@@ -123,6 +126,7 @@ let lastBreakerCount = null;
 let huntPending = false;
 let lastWaterStage = 0;
 let endingStarted = false;
+let liftOpened = false;
 let ambientAt = 0;
 let silhouetteCooldown = false;
 const fogApplied = new Map();
@@ -200,9 +204,9 @@ function titleAll(title, subtitle, stayDuration = 36) {
   for (const player of world.getPlayers()) {
     try {
       player.onScreenDisplay.setTitle(title, {
-        fadeInDuration: 4,
+        fadeInDuration: 6,
         stayDuration,
-        fadeOutDuration: 12,
+        fadeOutDuration: 14,
         subtitle,
       });
     } catch {
@@ -421,9 +425,11 @@ function applyWaterStage(stage) {
   }
 }
 
-function goalFor(breakers, escapedNow) {
+function goalFor(breakers, escapedNow, liftOpenNow = false) {
   if (escapedNow) return "脱出成功";
-  if (breakers >= 3) return "エレベーターを作動させて脱出";
+  if (breakers >= 3) {
+    return liftOpenNow ? "エレベーターに乗り込め" : "エレベーターを作動させて脱出";
+  }
   return `ブレーカー復旧（${breakers}／3）`;
 }
 
@@ -481,8 +487,8 @@ function startGameIfNeeded(player) {
   try {
     player.onScreenDisplay.setTitle("§8§l第七排水槽 — SUMP 7", {
       fadeInDuration: 10,
-      stayDuration: 50,
-      fadeOutDuration: 15,
+      stayDuration: 72,
+      fadeOutDuration: 16,
       subtitle: "§7排水ポンプ停止 — 水位上昇中",
     });
     player.playSound("ambient.cave", { volume: 0.3, pitch: 0.7 });
@@ -525,7 +531,7 @@ function setupPlayer(player, initialSpawn) {
     run("escape_kit:reset");
     startTimer();
     goalText = "";
-    setGoal(goalFor(breakers, false), true);
+    setGoal(goalFor(breakers, false, liftOpened), true);
     run("horror_kit:reset");
     if (breakers >= 1) {
       const ok = run("horror_kit:hunt_start");
@@ -553,15 +559,15 @@ function scheduleHunt(delayTicks) {
 
 function onBreakerReached(n) {
   if (n === 1) {
-    titleAll("§a§lブレーカーA 復旧", "§7ポンプ室に電気が戻る", 34);
+    titleAll("§a§lブレーカーA 復旧", "§7ポンプ室に電気が戻る", 50);
     playAll("ambient.cave", 0.4, 0.7);
     announce("§8遠くで、何かが動く音がした…");
     scheduleHunt(50);
   } else if (n === 2) {
-    titleAll("§a§lブレーカーB 復旧", "§7北のシャッターが開く", 34);
+    titleAll("§a§lブレーカーB 復旧", "§7北のシャッターが開く", 50);
     playAll("block.iron_door.close", 0.35, 0.55);
   } else if (n === 3) {
-    titleAll("§a§lブレーカーC 復旧", "§7南のシャッターが開く", 34);
+    titleAll("§a§lブレーカーC 復旧", "§7南のシャッターが開く", 50);
     // Low jumpscare: a shutter slams somewhere behind the player after a beat.
     system.runTimeout(() => {
       if (escaped) return;
@@ -582,36 +588,105 @@ function onBreakerReached(n) {
   }
 }
 
-function playEnding() {
-  if (endingStarted) return;
+function openLiftDoor() {
+  if (liftOpened || escaped) return;
+  liftOpened = true;
+  setWd(DP.LIFT_OPEN, true);
+  try {
+    getDim().fillBlocks(new BlockVolume(LIFT_DOOR.from, LIFT_DOOR.to), "minecraft:air");
+  } catch (error) {
+    console.warn(`[sump7] lift door open failed: ${String(error)}`);
+  }
+  goalText = "";
+  setGoal(goalFor(countBreakers(), false, true), true);
+  titleAll("§e§lエレベーター起動", "§7扉が開いた。中へ入れ。", 55);
+  playAll("block.iron_door.open", 0.7, 0.55);
+  playAll("note.pling", 0.55, 0.7);
+  announce("§7エレベーターの扉が開いた。中へ入れ。");
+  console.log("[sump7] lift door open");
+}
+
+function playerInLift(player) {
+  try {
+    const loc = player.location;
+    return (
+      loc.x >= LIFT_CAR.x1 &&
+      loc.x < LIFT_CAR.x2 + 1 &&
+      loc.z >= LIFT_CAR.z1 &&
+      loc.z < LIFT_CAR.z2 + 1
+    );
+  } catch {
+    return false;
+  }
+}
+
+function startAscent() {
+  if (endingStarted || escaped) return;
   endingStarted = true;
   escaped = true;
   setWd(DP.ESCAPED, true);
+  try {
+    getDim().fillBlocks(new BlockVolume(LIFT_DOOR.from, LIFT_DOOR.to), "minecraft:iron_bars");
+  } catch {
+    // ignore
+  }
   run("horror_kit:hunt_stop");
-  setGoal(goalFor(3, true), true);
-  titleAll("§e§lエレベーター起動", "§7南のエレベーターが動き出す", 30);
-  playAll("block.iron_door.close", 0.75, 0.7);
-  playAll("random.click", 0.6, 0.7);
-  console.log("[sump7] ending started");
+  goalText = "";
+  setGoal("脱出中…", true);
+  titleAll("§e§l上昇開始", "§7エレベーターが地上へ向かう", 55);
+  playAll("block.iron_door.close", 0.8, 0.7);
   system.runTimeout(() => {
-    if (!endingStarted) return;
+    playAll("note.pling", 0.5, 0.9);
+  }, 30);
+  console.log("[sump7] ascent started");
+  system.runTimeout(() => {
     run("escape_kit:success");
+    goalText = "";
+    setGoal("脱出成功", true);
     system.runTimeout(() => {
-      announce("§8エレベーターの扉が閉まる。");
-      playAll("block.iron_door.close", 0.5, 0.6);
-    }, 30);
+      announce("§8エレベーターは静かに地上へ上がっていく。");
+      playAll("ambient.cave", 0.25, 0.6);
+    }, 55);
     system.runTimeout(() => {
-      announce("§8シャッターの隙間から、濁った水が上がってくるのが見えた。");
-      playAll("random.splash", 0.4, 0.7);
-    }, 70);
+      announce("§8モニターの向こうで、第七排水槽が濁った水に沈んでいくのが見えた。");
+      playAll("random.splash", 0.35, 0.7);
+    }, 115);
     system.runTimeout(() => {
       announce("§8——第七排水槽は、静かに水没した。");
-      playAll("ambient.cave", 0.35, 0.55);
-    }, 110);
+      playAll("ambient.cave", 0.25, 0.55);
+    }, 175);
     system.runTimeout(() => {
       announce("§7手元には、佐伯が残したメモだけが残っている。");
-    }, 160);
-  }, 30);
+    }, 235);
+  }, 55);
+}
+
+function stalkerNearAnyPlayer(range) {
+  try {
+    const stalkers = getDim().getEntities({ type: "horror_kit:stalker" });
+    if (stalkers.length === 0) return false;
+    for (const player of world.getPlayers()) {
+      try {
+        const ploc = player.location;
+        for (const s of stalkers) {
+          try {
+            const sloc = s.location;
+            const dx = sloc.x - ploc.x;
+            const dy = sloc.y - ploc.y;
+            const dz = sloc.z - ploc.z;
+            if (Math.hypot(dx, dy, dz) <= range) return true;
+          } catch {
+            // ignore entity
+          }
+        }
+      } catch {
+        // ignore player
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return false;
 }
 
 function tick() {
@@ -665,7 +740,7 @@ function tick() {
     }
   }
 
-  if (!escaped) setGoal(goalFor(breakers, false));
+  if (!escaped) setGoal(goalFor(breakers, false, liftOpened));
 
   // Rising water in the hub gauge.
   const stage = waterStageFor(breakers, escaped);
@@ -689,16 +764,21 @@ function tick() {
     }
   }
 
-  // Positional ambient sewer / facility sounds.
-  if (!escaped && world.getPlayers().length > 0 && system.currentTick >= ambientAt) {
-    ambientAt = system.currentTick + 240 + Math.floor(Math.random() * 300);
+  // Positional ambient sewer / facility sounds. Stay quiet while the stalker
+  // is close so the heartbeat cue remains audible.
+  if (
+    !escaped &&
+    world.getPlayers().length > 0 &&
+    system.currentTick >= ambientAt &&
+    !stalkerNearAnyPlayer(22)
+  ) {
+    ambientAt = system.currentTick + 400 + Math.floor(Math.random() * 300);
     const sounds = [
-      ["ambient.cave", 0.5, 0.7],
-      ["random.splash", 0.45, 0.85],
-      ["block.iron_door.open", 0.35, 0.5],
-      ["random.click", 0.4, 0.6],
-      ["block.iron_door.close", 0.3, 0.45],
-      ["ambient.cave", 0.45, 1.05],
+      ["random.splash", 0.28, 0.85],
+      ["block.iron_door.open", 0.22, 0.5],
+      ["random.click", 0.26, 0.6],
+      ["block.iron_door.close", 0.2, 0.45],
+      ["random.splash", 0.22, 1.15],
     ];
     const pick = sounds[Math.floor(Math.random() * sounds.length)];
     const emitter =
@@ -710,15 +790,26 @@ function tick() {
     !escaped &&
     wd(DP.ESCAPED) !== true &&
     breakers >= 3 &&
+    !liftOpened &&
     isSwitchOnAt(FINAL_SWITCH)
   ) {
-    playEnding();
+    openLiftDoor();
+  }
+
+  if (liftOpened && !escaped && !endingStarted) {
+    for (const player of world.getPlayers()) {
+      if (playerInLift(player)) {
+        startAscent();
+        break;
+      }
+    }
   }
 }
 
 world.afterEvents.worldLoad.subscribe(() => {
   goalText = "";
   escaped = wd(DP.ESCAPED) === true;
+  liftOpened = wd(DP.LIFT_OPEN) === true;
   endingStarted = escaped;
   lastBreakerCount = null;
   huntPending = false;

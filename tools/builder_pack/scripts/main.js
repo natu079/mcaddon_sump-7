@@ -41,12 +41,17 @@ const SPACES = [
   { name: "south1", x1: -1, z1: 6, x2: 1, z2: 15, h: 4, wall: "sump7:rust_wall", ceil: "sump7:wet_wall" },
   { name: "south2", x1: -1, z1: 16, x2: 9, z2: 18, h: 3, wall: "sump7:rust_wall", ceil: "sump7:wet_wall" },
   { name: "south3", x1: 7, z1: 19, x2: 9, z2: 22, h: 3, wall: "sump7:rust_wall", ceil: "sump7:wet_wall" },
+
+  // Elevator doorway and lift car behind the south wall.
+  { name: "liftdoor", x1: 7, z1: 35, x2: 9, z2: 35, h: 3, wall: "sump7:rust_wall", ceil: "sump7:rust_wall" },
+  { name: "lift", x1: 6, z1: 36, x2: 10, z2: 40, h: 4, wall: "sump7:rust_wall", ceil: "sump7:rust_wall" },
 ];
 
 const GATES = [
   { from: { x: 19, y: 101, z: 2 }, to: { x: 19, y: 103, z: 4 } },
   { from: { x: -9, y: 101, z: -24 }, to: { x: -7, y: 105, z: -24 } },
   { from: { x: 7, y: 101, z: 22 }, to: { x: 9, y: 105, z: 22 } },
+  { from: { x: 7, y: 101, z: 35 }, to: { x: 9, y: 103, z: 35 } },
 ];
 
 const BREAKERS = [
@@ -55,7 +60,7 @@ const BREAKERS = [
   [-4, 102, -39],
 ];
 const LOCK = [17, 102, 1];
-const FINAL_SWITCH = [8, 102, 35];
+const FINAL_SWITCH = [5, 102, 35];
 const NOTES = [
   { x: 4, y: 102, z: 6, id: "intro" },
   { x: -24, y: 102, z: 5, id: "pump" },
@@ -83,6 +88,7 @@ const GRAFFITI = [
   { x: 4, y: 102, z: 19, block: "sump7:graffiti_arrow_right" },
   { x: 16, y: 102, z: 28, block: "sump7:graffiti_arrow_up" },
   { x: 2, y: 102, z: 35, block: "sump7:graffiti_tally" },
+  { x: 5, y: 102, z: 38, block: "sump7:graffiti_arrow_up" },
 ];
 
 // Ceiling lamps: y = 101 + space height (replaces the ceiling block).
@@ -105,6 +111,7 @@ const LAMPS = [
   [17, 104, 3],
   [4, 104, 17],
   [8, 104, 20],
+  [8, 105, 38],
 ];
 
 // Recessed glass water gauge in the hub north wall (x 2..4, z=-6 window, z=-7 shaft).

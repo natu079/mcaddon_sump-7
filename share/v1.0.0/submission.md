@@ -14,13 +14,13 @@
   - 添付: `SUMP7_v1.0.0.mcworld`、サムネイル2種、日英説明文
 - CurseForge: **アップロード済み（審査待ち）** — https://www.curseforge.com/minecraft-bedrock/maps/sump-7 （Project ID 1915825）
   - 管理画面: https://authors.curseforge.com/#/projects/1915825/files
-  - ファイル: `SUMP 7 v1.0.0`（Maps / 26.70 / Release）
+  - ファイル: `SUMP 7 v1.0.0`（Maps / 26.70 / Release）— 日英対応版を再アップロード（旧ファイルはアーカイブ）
   - スラッグ: `sump-7` / Main category: Adventure / License: MIT / Allow distribution to 3rd party
   - ギャラリー: タイトル入りスクリーンショット、16:9サムネイル、MCPEDLサムネイル（タイトル `MCPEDL`）
   - 説明文: 英語（description-en.txt 相当）
-- AORIN: **公開済み** — https://aorin.net/v/SUMP-qomYmm/
+- AORIN: **公開済み・日英対応版に更新済み** — https://aorin.net/v/SUMP-qomYmm/
   - 説明文・スクリーンショット1枚・v1.0.0ファイル・MITライセンス・タグ（ワールド）・ハッシュタグ設定済み
-- クラフターズコロニー: **公開済み** — https://minecraft-mcworld.com/286669/
+- クラフターズコロニー: **公開済み・日英対応版に更新済み** — https://minecraft-mcworld.com/286669/
   - カテゴリ: 統合版ワールド / 脱出・謎解き
   - 記事・サムネイル・mcworldファイル・タグ設定済み
 - 公式サイト: **更新済み** — official-site `c8d31ac`（Minecraft アドオンコレクションにカード・詳細パネル追加）

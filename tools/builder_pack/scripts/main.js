@@ -208,7 +208,6 @@ async function build() {
       [-11, 101, -38, "minecraft:barrel"],
       [10, 101, -27, "minecraft:barrel"],
       [7, 101, 30, "minecraft:barrel"],
-      [-4, 101, -4, "minecraft:crafting_table"],
     ];
     for (const [x, y, z, b] of props) set(dim, x, y, z, b);
     // Floor drains and wet patches.

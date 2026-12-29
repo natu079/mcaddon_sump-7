@@ -5,8 +5,8 @@
     "description": "SUMP 7 の専用ブロックテクスチャ",
     "uuid": "6e7eaf91-f633-4b6c-a03f-364aff0bd5df",
     "version": [
-      0,
       1,
+      0,
       0
     ],
     "min_engine_version": [
@@ -20,8 +20,8 @@
       "type": "resources",
       "uuid": "b1c2da73-9578-4ce3-9c26-50990400641c",
       "version": [
-        0,
         1,
+        0,
         0
       ]
     }

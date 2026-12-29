@@ -469,7 +469,7 @@ function giveStarterSupplies(player) {
     const inv = player.getComponent("minecraft:inventory");
     const container = inv?.container;
     if (!container) return;
-    const leftover = container.addItem(new ItemStack("horror_kit:battery", 3));
+    const leftover = container.addItem(new ItemStack("horror_kit:battery", 2));
     if (leftover) player.dimension.spawnItem(leftover, player.location);
   } catch {
     // ignore
@@ -497,7 +497,7 @@ function startGameIfNeeded(player) {
       "§7排水ポンプが止まり、水位が上がっている。3つのブレーカーを復旧して南のエレベーターから脱出しろ。"
     );
     player.sendMessage(
-      "§7予備バッテリー×3を支給。インベントリのクラフトでライトとバッテリーを組み合わせると残量が100%に戻る。"
+      "§7予備バッテリー×2を支給。インベントリのクラフトでライトとバッテリーを組み合わせると残量が100%に戻る。"
     );
     player.sendMessage("§8ジャンプスケアのテスト: チャットで /horror_kit:jumpscare");
   } catch {

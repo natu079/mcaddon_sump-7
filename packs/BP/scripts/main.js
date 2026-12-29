@@ -78,31 +78,45 @@ const NOTES = [
   {
     id: "intro",
     title: "第七排水槽 引継ぎメモ",
+    titleEn: "Seventh Sump — Handover Note",
     body:
       "排水ポンプ停止。水位上昇中。\n3つのブレーカーを復旧し、南のエレベーターから脱出すること。\n\n・西：ポンプ室\n・東：資料室（暗証番号ロックあり）\n・北：冷凍倉庫\n\n※構内には「何か」がいる。\n奴は光を嫌う。ライトを当てれば怯むが、\n消すと追ってくる。見つからないうちは\nライトを消してやり過ごせ。\n\n——夜勤点検員 佐伯",
+    bodyEn:
+      "Drainage pumps offline. Water level rising.\nRestore the three breakers and escape via the south elevator.\n\n- West: Pump Room\n- East: Archive (code lock)\n- North: Cold Storage\n\nNote: Something is in this facility.\nIt hates light. Shine a light on it and it will recoil,\nbut switch it off and it will come for you.\nUntil it finds you, keep your light off and let it pass.\n\n— Night-shift inspector Saeki",
   },
   {
     id: "pump",
     title: "夜勤記録 ①",
+    titleEn: "Night-Shift Record 1",
     body:
       "ブレーカーAを投入。ポンプはまだ動かない。\n資料室のロックは 0421。前任者が使っていた番号だ。\n\n冷凍倉庫のシャッターは、ブレーカーを2つ入れると開くらしい。\nブレーカーBは資料室にある。\n\n……配管の奥で、何かが動く音がする。",
+    bodyEn:
+      "Breaker A engaged. The pumps are still dead.\nThe archive lock code is 0421. It was the previous inspector's number.\n\nThe cold storage shutter opens once two breakers are engaged.\nBreaker B is in the archive.\n\n...Something is moving deep in the pipes.",
   },
   {
     id: "archive",
     title: "夜勤記録 ②",
+    titleEn: "Night-Shift Record 2",
     body:
       "ブレーカーBを投入。\n冷凍倉庫のブレーカーCを入れれば、南のエレベーターが起動するはずだ。\n\n奴は光を嫌う。\nライトを当てている間は動けない。\nだが、消せばまた追ってくる。\n\nさっき、こっちを見ていた。",
+    bodyEn:
+      "Breaker B engaged.\nEngage breaker C in the cold storage, and the south elevator should come online.\n\nIt hates light.\nWhile you shine light on it, it cannot move.\nBut switch it off, and it will come for you again.\n\nIt was looking at me just now.",
   },
   {
     id: "cold",
     title: "夜勤記録 ③",
+    titleEn: "Night-Shift Record 3",
     body:
       "ブレーカーCを投入。\n南のエレベーターのシャッターが開いた。\n\n水位が上がっている。急げ。\nこのメモを見つけたなら、南へ。\nエレベーターのスイッチを入れろ。\n\n——佐伯",
+    bodyEn:
+      "Breaker C engaged.\nThe south elevator shutter is open.\n\nThe water is rising. Hurry.\nIf you found this note, head south.\nFlip the elevator switch.\n\n— Saeki",
   },
   {
     id: "scribble",
     title: "壁の落書き",
+    titleEn: "Wall Scribble",
     body: "0421\n——4月21日。第七排水槽で、最初に人が消えた日。",
+    bodyEn: "0421\n— April 21. The day the first person vanished from the Seventh Sump.",
   },
 ];
 
@@ -137,12 +151,12 @@ const fogApplied = new Map();
 const playerZones = new Map();
 const pendingMessages = [];
 let titleBusyUntil = 0;
-const TITLE_FADE_IN = 6;
-const TITLE_FADE_OUT = 14;
 const TITLE_SCENES = {
   intro: {
     title: "§8§l第七排水槽 — SUMP 7",
     subtitle: "§7排水ポンプ停止 — 水位上昇中",
+    titleEn: "§8§lSUMP 7 — THE SEVENTH SUMP",
+    subtitleEn: "§7Drainage pumps offline — water level rising",
     fadeIn: 10,
     stay: 72,
     fadeOut: 16,
@@ -150,6 +164,8 @@ const TITLE_SCENES = {
   breaker_a: {
     title: "§a§lブレーカーA 復旧",
     subtitle: "§7ポンプ室に電気が戻る",
+    titleEn: "§a§lBREAKER A RESTORED",
+    subtitleEn: "§7Power returns to the pump room",
     fadeIn: 6,
     stay: 50,
     fadeOut: 14,
@@ -157,6 +173,8 @@ const TITLE_SCENES = {
   breaker_b: {
     title: "§a§lブレーカーB 復旧",
     subtitle: "§7北のシャッターが開く",
+    titleEn: "§a§lBREAKER B RESTORED",
+    subtitleEn: "§7The north shutter opens",
     fadeIn: 6,
     stay: 50,
     fadeOut: 14,
@@ -164,6 +182,8 @@ const TITLE_SCENES = {
   breaker_c: {
     title: "§a§lブレーカーC 復旧",
     subtitle: "§7南のシャッターが開く",
+    titleEn: "§a§lBREAKER C RESTORED",
+    subtitleEn: "§7The south shutter opens",
     fadeIn: 6,
     stay: 50,
     fadeOut: 14,
@@ -171,6 +191,8 @@ const TITLE_SCENES = {
   elevator: {
     title: "§e§lエレベーター起動",
     subtitle: "§7扉が開いた。中へ入れ。",
+    titleEn: "§e§lELEVATOR ONLINE",
+    subtitleEn: "§7The doors are open. Get in.",
     fadeIn: 6,
     stay: 55,
     fadeOut: 14,
@@ -178,6 +200,8 @@ const TITLE_SCENES = {
   ascent: {
     title: "§e§l上昇開始",
     subtitle: "§7エレベーターが地上へ向かう",
+    titleEn: "§e§lASCENDING",
+    subtitleEn: "§7The elevator rises toward the surface",
     fadeIn: 6,
     stay: 55,
     fadeOut: 14,
@@ -185,6 +209,8 @@ const TITLE_SCENES = {
   success: {
     title: "§6§l脱出成功！",
     subtitle: "§fおめでとう！",
+    titleEn: "§6§lESCAPED!",
+    subtitleEn: "§fCongratulations!",
     fadeIn: 6,
     stay: 52,
     fadeOut: 14,
@@ -192,6 +218,8 @@ const TITLE_SCENES = {
   lock: {
     title: "§aロック解除",
     subtitle: "§7扉が開いた音がする",
+    titleEn: "§aLOCK RELEASED",
+    subtitleEn: "§7You hear a door unlock",
     fadeIn: 6,
     stay: 52,
     fadeOut: 14,
@@ -199,6 +227,8 @@ const TITLE_SCENES = {
   caught: {
     title: "§4§l捕まった…",
     subtitle: "§7闇にのまれた",
+    titleEn: "§4§lCAUGHT...",
+    subtitleEn: "§7Swallowed by the dark",
     fadeIn: 2,
     stay: 20,
     fadeOut: 8,
@@ -206,6 +236,43 @@ const TITLE_SCENES = {
 };
 let lastTitleScene = "intro";
 let fogWarned = false;
+let mapLang = "en";
+let notesLang = "";
+
+function langOf(player) {
+  try {
+    const locale = String(player.clientSystemInfo?.locale ?? "").toLowerCase();
+    return locale.startsWith("ja") ? "ja" : "en";
+  } catch {
+    return "en";
+  }
+}
+
+function t(ja, en) {
+  return mapLang === "ja" ? ja : en;
+}
+
+function titleSpec(sceneKey) {
+  const spec = TITLE_SCENES[sceneKey] || TITLE_SCENES.intro;
+  return {
+    title: mapLang === "ja" ? spec.title : (spec.titleEn || spec.title),
+    subtitle: mapLang === "ja" ? spec.subtitle : (spec.subtitleEn || spec.subtitle),
+    fadeIn: spec.fadeIn,
+    stay: spec.stay,
+    fadeOut: spec.fadeOut,
+  };
+}
+
+function applyNotesLanguage() {
+  for (const note of NOTES) {
+    const title = mapLang === "ja" ? note.title : (note.titleEn || note.title);
+    const body = mapLang === "ja" ? note.body : (note.bodyEn || note.body);
+    run(
+      `escape_kit:note_text ${note.id} "${encodeText(title)}" "${encodeText(body)}"`
+    );
+  }
+  notesLang = mapLang;
+}
 
 function wd(key) {
   try {
@@ -283,22 +350,6 @@ function titleBusy() {
   return system.currentTick < titleBusyUntil;
 }
 
-function titleAll(title, subtitle, stayDuration = 50) {
-  reserveTitle(TITLE_FADE_IN + stayDuration + TITLE_FADE_OUT);
-  for (const player of world.getPlayers()) {
-    try {
-      player.onScreenDisplay.setTitle(title, {
-        fadeInDuration: TITLE_FADE_IN,
-        stayDuration,
-        fadeOutDuration: TITLE_FADE_OUT,
-        subtitle,
-      });
-    } catch {
-      // ignore
-    }
-  }
-}
-
 function showTitleCard(target, spec) {
   const players = target ? [target] : world.getPlayers();
   reserveTitle(spec.fadeIn + spec.stay + spec.fadeOut);
@@ -344,11 +395,7 @@ function configureKits() {
   run(
     `escape_kit:code ${ARCHIVE_LOCK.x} ${ARCHIVE_LOCK.y} ${ARCHIVE_LOCK.z} "0421"`
   );
-  for (const note of NOTES) {
-    run(
-      `escape_kit:note_text ${note.id} "${encodeText(note.title)}" "${encodeText(note.body)}"`
-    );
-  }
+  applyNotesLanguage();
   for (const bind of NOTE_BINDS) {
     run(`escape_kit:note_bind ${bind.x} ${bind.y} ${bind.z} ${bind.id}`);
   }
@@ -466,17 +513,17 @@ function checkZoneMessages(player, breakers) {
       loc.x >= x1 && loc.x <= x2 + 1 && loc.z >= z1 && loc.z <= z2 + 1;
     if (!zones.has("cold") && inside(-10, -38, 10, -24)) {
       zones.add("cold");
-      messagePlayer(player, "§8冷気と、かすかな腐敗臭がする…");
+      messagePlayer(player, t("§8冷気と、かすかな腐敗臭がする…", "§8Cold air, and a faint stench of decay..."));
       playAt("ambient.cave", { x: loc.x, y: loc.y + 1, z: loc.z }, 0.35, 0.65);
     }
     if (!zones.has("archive") && inside(20, -8, 34, 4)) {
       zones.add("archive");
-      messagePlayer(player, "§8棚の奥で、紙が擦れる音がした…");
+      messagePlayer(player, t("§8棚の奥で、紙が擦れる音がした…", "§8Somewhere behind the shelves, paper rustles..."));
     }
     if (!zones.has("elevator") && inside(1, 22, 15, 34)) {
       zones.add("elevator");
       if (breakers < 3) {
-        messagePlayer(player, "§7エレベーターは動かない。ブレーカーが足りないようだ。");
+        messagePlayer(player, t("§7エレベーターは動かない。ブレーカーが足りないようだ。", "§7The elevator is dead. It seems the breakers are not all restored."));
       }
     }
   } catch {
@@ -515,7 +562,7 @@ function playArchiveSilhouette() {
       // ignore
     }
   }, 25);
-  announce("§8ゲートの奥で、何かが横切った気がした…");
+  announce(t("§8ゲートの奥で、何かが横切った気がした…", "§8Something seemed to cross behind the gate..."));
 }
 
 function openGate(gate) {
@@ -556,17 +603,25 @@ function applyWaterStage(stage) {
 }
 
 function goalFor(breakers, escapedNow, liftOpenNow = false) {
-  if (escapedNow) return "脱出成功";
+  if (escapedNow) return t("脱出成功", "ESCAPED");
   if (breakers >= 3) {
-    return liftOpenNow ? "エレベーターに乗り込め" : "エレベーターを作動させて脱出";
+    return liftOpenNow
+      ? t("エレベーターに乗り込め", "Enter the elevator")
+      : t("エレベーターを作動させて脱出", "Activate the elevator and escape");
   }
-  return `ブレーカー復旧（${breakers}／3）`;
+  return t(
+    `ブレーカー復旧（${breakers}／3）`,
+    `Restore breakers (${breakers}/3)`
+  );
 }
 
 function setGoal(text, force = false) {
   if (!force && text === goalText) return;
   goalText = text;
-  run(`escape_kit:goal ${text}`);
+  const quoted = /[\s"]/.test(text)
+    ? `"${text.replace(/"/g, "'")}"`
+    : text;
+  run(`escape_kit:goal ${quoted}`);
 }
 
 function startTimer() {
@@ -616,24 +671,30 @@ function startGameIfNeeded(player) {
   setGoal(goalFor(countBreakers(), false), true);
   try {
     lastTitleScene = "intro";
-    reserveTitle(10 + 72 + 16);
-    player.onScreenDisplay.setTitle("§8§l第七排水槽 — SUMP 7", {
-      fadeInDuration: 10,
-      stayDuration: 72,
-      fadeOutDuration: 16,
-      subtitle: "§7排水ポンプ停止 — 水位上昇中",
-    });
+    showTitleCard(player, titleSpec("intro"));
     player.playSound("ambient.cave", { volume: 0.3, pitch: 0.7 });
-    messagePlayer(player, "§8第七排水槽 — SUMP 7");
+    messagePlayer(player, t("§8第七排水槽 — SUMP 7", "§8SUMP 7 — THE SEVENTH SUMP"));
     messagePlayer(
       player,
-      "§7排水ポンプが止まり、水位が上がっている。3つのブレーカーを復旧して南のエレベーターから脱出しろ。"
+      t(
+        "§7排水ポンプが止まり、水位が上がっている。3つのブレーカーを復旧して南のエレベーターから脱出しろ。",
+        "§7The drainage pumps have stopped and the water is rising. Restore the three breakers and escape through the south elevator."
+      )
     );
     messagePlayer(
       player,
-      "§7予備バッテリー×2を支給。インベントリのクラフトでライトとバッテリーを組み合わせると残量が100%に戻る。"
+      t(
+        "§7予備バッテリー×2を支給。インベントリのクラフトでライトとバッテリーを組み合わせると残量が100%に戻る。",
+        "§7You received 2 spare batteries. Combine your flashlight and a battery in the inventory crafting grid to restore it to 100%."
+      )
     );
-    messagePlayer(player, "§8ジャンプスケアのテスト: チャットで /horror_kit:jumpscare");
+    messagePlayer(
+      player,
+      t(
+        "§8ジャンプスケアのテスト: チャットで /horror_kit:jumpscare",
+        "§8Jumpscare test: run /horror_kit:jumpscare in chat"
+      )
+    );
   } catch {
     // ignore
   }
@@ -654,6 +715,13 @@ function setupPlayer(player, initialSpawn) {
     });
   } catch {
     // ignore
+  }
+  const nextLang = langOf(player);
+  if (nextLang !== mapLang || notesLang !== nextLang) {
+    mapLang = nextLang;
+    applyNotesLanguage();
+    goalText = "";
+    pendingMessages.length = 0;
   }
   ensureFlashlight(player);
   applyFog(player, fogForBreakers(countBreakers()), true);
@@ -685,7 +753,7 @@ function scheduleHunt(delayTicks) {
     setWd(DP.HUNT_STARTED, ok || true);
     if (ok) {
       console.log("[sump7] hunt started");
-      announce("§8何かが目を覚ました…");
+      announce(t("§8何かが目を覚ました…", "§8Something has woken up..."));
       playAll("ambient.cave", 0.45, 0.55);
     }
   }, Math.max(1, delayTicks));
@@ -694,17 +762,17 @@ function scheduleHunt(delayTicks) {
 function onBreakerReached(n) {
   if (n === 1) {
     lastTitleScene = "breaker_a";
-    titleAll("§a§lブレーカーA 復旧", "§7ポンプ室に電気が戻る", 50);
+    showTitleCard(undefined, titleSpec("breaker_a"));
     playAll("ambient.cave", 0.4, 0.7);
-    announce("§8遠くで、何かが動く音がした…");
+    announce(t("§8遠くで、何かが動く音がした…", "§8Somewhere in the distance, something moved..."));
     scheduleHunt(50);
   } else if (n === 2) {
     lastTitleScene = "breaker_b";
-    titleAll("§a§lブレーカーB 復旧", "§7北のシャッターが開く", 50);
+    showTitleCard(undefined, titleSpec("breaker_b"));
     playAll("block.iron_door.close", 0.35, 0.55);
   } else if (n === 3) {
     lastTitleScene = "breaker_c";
-    titleAll("§a§lブレーカーC 復旧", "§7南のシャッターが開く", 50);
+    showTitleCard(undefined, titleSpec("breaker_c"));
     // Low jumpscare: a shutter slams somewhere behind the player after a beat.
     system.runTimeout(() => {
       if (escaped) return;
@@ -720,7 +788,7 @@ function onBreakerReached(n) {
           // ignore
         }
       }
-      announce("§8背後でシャッターが閉まる音がした…");
+      announce(t("§8背後でシャッターが閉まる音がした…", "§8A shutter slams shut behind you..."));
     }, 80);
   }
 }
@@ -737,10 +805,10 @@ function openLiftDoor() {
   goalText = "";
   setGoal(goalFor(countBreakers(), false, true), true);
   lastTitleScene = "elevator";
-  titleAll("§e§lエレベーター起動", "§7扉が開いた。中へ入れ。", 55);
+  showTitleCard(undefined, titleSpec("elevator"));
   playAll("block.iron_door.open", 0.7, 0.55);
   playAll("note.pling", 0.55, 0.7);
-  announce("§7エレベーターの扉が開いた。中へ入れ。");
+  announce(t("§7エレベーターの扉が開いた。中へ入れ。", "§7The elevator doors have opened. Get in."));
   console.log("[sump7] lift door open");
 }
 
@@ -770,9 +838,9 @@ function startAscent() {
   }
   run("horror_kit:hunt_stop");
   goalText = "";
-  setGoal("脱出中…", true);
+  setGoal(t("脱出中…", "Escaping..."), true);
   lastTitleScene = "ascent";
-  titleAll("§e§l上昇開始", "§7エレベーターが地上へ向かう", 55);
+  showTitleCard(undefined, titleSpec("ascent"));
   playAll("block.iron_door.close", 0.8, 0.7);
   system.runTimeout(() => {
     playAll("note.pling", 0.5, 0.9);
@@ -783,21 +851,21 @@ function startAscent() {
     lastTitleScene = "success";
     reserveTitle(6 + 52 + 14);
     goalText = "";
-    setGoal("脱出成功", true);
+    setGoal(t("脱出成功", "ESCAPED"), true);
     system.runTimeout(() => {
-      announce("§8エレベーターは静かに地上へ上がっていく。");
+      announce(t("§8エレベーターは静かに地上へ上がっていく。", "§8The elevator rises quietly toward the surface."));
       playAll("ambient.cave", 0.25, 0.6);
     }, 85);
     system.runTimeout(() => {
-      announce("§8モニターの向こうで、第七排水槽が濁った水に沈んでいくのが見えた。");
+      announce(t("§8モニターの向こうで、第七排水槽が濁った水に沈んでいくのが見えた。", "§8On the monitor, the Seventh Sump sinks away beneath the murky water."));
       playAll("random.splash", 0.35, 0.7);
     }, 145);
     system.runTimeout(() => {
-      announce("§8——第七排水槽は、静かに水没した。");
+      announce(t("§8——第七排水槽は、静かに水没した。", "§8— The Seventh Sump has quietly flooded."));
       playAll("ambient.cave", 0.25, 0.55);
     }, 205);
     system.runTimeout(() => {
-      announce("§7手元には、佐伯が残したメモだけが残っている。");
+      announce(t("§7手元には、佐伯が残したメモだけが残っている。", "§7All that remains in your hands are the notes Saeki left behind."));
     }, 265);
   }, 80);
 }
@@ -861,7 +929,7 @@ function tick() {
         lastTitleScene = "lock";
         // The lock UI shows its own title; wait it out before sending chat text.
         reserveTitle(80);
-        announce("§7奥で重い扉が開く音がした…");
+        announce(t("§7奥で重い扉が開く音がした…", "§7A heavy door grinds open further inside..."));
         playArchiveSilhouette();
       }
     }
@@ -872,7 +940,7 @@ function tick() {
     if (openGate(GATES.north)) {
       setWd(DP.NORTH_OPEN, true);
       console.log("[sump7] north gate open");
-      announce("§7北のシャッターが開いた。冷凍倉庫へ続いている…");
+      announce(t("§7北のシャッターが開いた。冷凍倉庫へ続いている…", "§7The north shutter is open. It leads to the cold storage..."));
     }
   }
 
@@ -881,7 +949,7 @@ function tick() {
     if (openGate(GATES.exit)) {
       setWd(DP.EXIT_OPEN, true);
       console.log("[sump7] exit gate open");
-      announce("§7南のエレベーターへのシャッターが開いた！");
+      announce(t("§7南のエレベーターへのシャッターが開いた！", "§7The shutter to the south elevator is open!"));
     }
   }
 
@@ -894,7 +962,7 @@ function tick() {
     applyWaterStage(stage);
     lastWaterStage = stage;
     if (previous > 0 && stage > previous) {
-      announce("§b排水溝の水位が上がった…");
+      announce(t("§b排水溝の水位が上がった…", "§bThe water level in the drain is rising..."));
       playAll("random.splash", 0.45, 0.8);
     }
   }
@@ -967,8 +1035,8 @@ system.beforeEvents.startup.subscribe((event) => {
       const requested = sceneRaw
         ? String(sceneRaw).trim().toLowerCase()
         : lastTitleScene || "intro";
-      const spec = TITLE_SCENES[requested];
-      if (!spec) {
+      const baseSpec = TITLE_SCENES[requested];
+      if (!baseSpec) {
         return {
           status: CustomCommandStatus.Failure,
           message:
@@ -977,6 +1045,7 @@ system.beforeEvents.startup.subscribe((event) => {
       }
       const source = origin.sourceEntity;
       const target = source instanceof Player ? source : undefined;
+      const spec = titleSpec(requested);
       system.run(() => showTitleCard(target, spec));
       return { status: CustomCommandStatus.Success };
     }

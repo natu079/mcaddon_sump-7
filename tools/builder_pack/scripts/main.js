@@ -41,35 +41,6 @@ const NOTES = [
   [24, 102, 9],
   [-4, 102, -41],
 ];
-const LOCKERS = [
-  [-5, 101, 5],
-  [-33, 101, 7],
-  [33, 101, 7],
-  [11, 101, -39],
-  [-7, 101, 29],
-];
-
-const NOTES_DATA = {
-  intro: {
-    title: "第七排水槽 調査記録",
-    body:
-      "排水ポンプが停止し、水位が上がっている。\n3つのブレーカーを復旧し、南のエレベーターから脱出しろ。\n\n・西: ポンプ室\n・東: 資料室（暗証番号が必要）\n・北: 冷凍倉庫\n\n※光を嫌う「何か」がいる。ロッカーに隠れればやり過ごせる。",
-  },
-  pump: {
-    title: "ポンプ室のメモ",
-    body:
-      "資料室のロックは 0421。\nブレーカーAを入れた。次は東だ。\n\n奥の冷凍倉庫へ続くシャッターは、2つ目のブレーカーで解除されるらしい。",
-  },
-  archive: {
-    title: "資料室の記録",
-    body:
-      "冷凍倉庫のブレーカーCを入れると、南のエレベーターが起動する。\n奴は光に集まる。ライトを消してロッカーに隠れろ。",
-  },
-  cold: {
-    title: "冷凍倉庫のメモ",
-    body: "ブレーカーC復旧。\n南のエレベーターへ急げ。\n\nあと少しだ。",
-  },
-};
 
 const PATROL = [
   [-12, 101, 0],
@@ -212,8 +183,6 @@ async function build() {
     set(dim, FINAL_SWITCH[0], FINAL_SWITCH[1], FINAL_SWITCH[2], "escape_kit:switch_off");
     // Notes on walls.
     for (const [x, y, z] of NOTES) set(dim, x, y, z, "escape_kit:note_block");
-    // Hiding lockers.
-    for (const [x, y, z] of LOCKERS) set(dim, x, y, z, "horror_kit:hiding_locker");
     // Final switch block visible marker: redstone lamp beside it? use a soul lantern on wall? skip.
     await wait(1);
 

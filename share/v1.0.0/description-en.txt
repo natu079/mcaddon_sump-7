@@ -1,0 +1,51 @@
+第七排水槽 — SUMP 7 (The Seventh Sump)
+
+-- Drainage pumps offline. Water level rising.
+
+Deep beneath the city lies the sealed drainage facility known as the Seventh Sump.
+Water whispers through rusted pipes. Emergency lights seep across damp walls. Beyond the fog ahead, something is watching.
+
+What did night-shift inspector Saeki leave behind before he disappeared?
+Follow the notes and scrawls left on the walls, restore the three breakers, and escape to the surface through the south elevator.
+
+■ Overview
+- Players: 1 (solo)
+- Play time: approx. 15-25 minutes
+- Time limit: 20 minutes
+- Jumpscares: mild (some present)
+- Minecraft Bedrock 1.26.70 or later / No experimental features required
+
+■ Story
+The drainage pumps have stopped, and the Seventh Sump is slowly filling with water.
+To restore the facility, you must reach three breakers: one in the pump room to the west, one in the archive to the east, and one in the cold storage to the north.
+The code that unlocks the archive is written on a note left somewhere in the facility.
+
+Something wanders in the dark.
+A beam from your flashlight makes it recoil and vanish, but after a while it will reappear somewhere else.
+Switch off your light and hold your breath, or shine your light and drive it back. One wrong decision, and the dark will swallow you.
+
+■ Exploration Guide
+- Flashlight: Hold it and use to toggle ON/OFF. It casts a local beam only where you aim, never brightening the whole screen. It drains the battery as you use it; lower battery shortens the reach and dims the light.
+- Batteries: You start with 2 spare batteries. Combine "flashlight + battery" in the 2x2 inventory crafting grid to restore it to 100% (batteries can be crafted from 1 iron ingot, 2 copper ingots, and 1 redstone dust).
+- Notes: Right-click to read. They contain clues about the facility and the code.
+- Code lock: Right-click to open the entry UI. Find the code in the notes.
+- Switches: Right-click to toggle ON/OFF.
+
+■ Highlights
+- Thick fog that swallows the distance, and a cramped sewer facility lit only by dim emergency lamps
+- A heartbeat that quickens and grows louder as something approaches, plus spatial ambient sounds from vents and pipes
+- A glass water gauge that rises with every breaker you restore
+- Narrow corridors with no room to run, tangled pipes, and maintenance ducts
+- An elevator finale: flip the switch, step inside, and ride up as the doors close behind you
+- Uneasy spray-paint scrawls on the walls ("RUN", arrows, VII, tally marks) hinting at the story
+- Custom blocks: damp walls, drain tiles, rusted iron plates, pipes, grates, emergency lamps
+- No regular hostile mobs (zombies, skeletons, creepers, etc.) spawn
+
+■ Bundled Add-ons
+- Horror Kit
+- Escape Kit
+- SUMP 7 Map Logic
+
+■ Note
+* This world is a test world for add-ons under development (Horror Kit / Escape Kit).
+* Contents are subject to change in future updates.

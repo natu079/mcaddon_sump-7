@@ -8,7 +8,7 @@
 - `mcpedl_thumbnail_720x340.png` — ストア用サムネイル（720×340）
 - `thumbnail_1280x720.png` — 16:9サムネイル（1280×720）
 - `screenshots/01-sump7-corridor-titled.jpg` — タイトル入りスクリーンショット（1568×723）
-- `description-ja.txt` — 説明文
+- `description-ja.txt` / `description-en.txt` — 説明文（日本語／英語）
 - `flashlight_icon_preview.png` / `horror_flashlight.png` — フラッシュライトのアイコンプレビュー
 
 ## バージョン

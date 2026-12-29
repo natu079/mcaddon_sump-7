@@ -22,9 +22,6 @@
     "sump7_emergency_lamp": {
       "textures": "textures/blocks/emergency_lamp"
     },
-    "sump7_graffiti_0421": {
-      "textures": "textures/blocks/graffiti_0421"
-    },
     "sump7_graffiti_arrow_left": {
       "textures": "textures/blocks/graffiti_arrow_left"
     },

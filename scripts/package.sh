@@ -43,9 +43,9 @@ bps = [
 # Bump resource-pack versions inside the packaged world so returning clients
 # are forced to refresh their cached textures/icons.
 rps = [
-    ['8ab63ba7-c88e-446f-a794-1ab3f1c9d41e', [0, 1, 14]],
-    ['be9561fa-0aee-4a37-b444-ca6dc7a60f13', [0, 1, 14]],
-    ['6e7eaf91-f633-4b6c-a03f-364aff0bd5df', [0, 1, 14]],
+    ['8ab63ba7-c88e-446f-a794-1ab3f1c9d41e', [0, 1, 15]],
+    ['be9561fa-0aee-4a37-b444-ca6dc7a60f13', [0, 1, 15]],
+    ['6e7eaf91-f633-4b6c-a03f-364aff0bd5df', [0, 1, 15]],
 ]
 rp_uuids = {u for u, _ in rps}
 for rp_dir in (w / 'resource_packs').iterdir():
@@ -53,9 +53,9 @@ for rp_dir in (w / 'resource_packs').iterdir():
     if not mf.exists():
         continue
     m = json.loads(mf.read_text())
-    m['header']['version'] = [0, 1, 14]
+    m['header']['version'] = [0, 1, 15]
     for mod in m.get('modules', []):
-        mod['version'] = [0, 1, 14]
+        mod['version'] = [0, 1, 15]
     mf.write_text(json.dumps(m, indent=2, ensure_ascii=False) + '\n')
 for bp_dir in (w / 'behavior_packs').iterdir():
     mf = bp_dir / 'manifest.json'
@@ -65,7 +65,7 @@ for bp_dir in (w / 'behavior_packs').iterdir():
     changed = False
     for dep in m.get('dependencies', []):
         if dep.get('uuid') in rp_uuids:
-            dep['version'] = [0, 1, 14]
+            dep['version'] = [0, 1, 15]
             changed = True
     if changed:
         mf.write_text(json.dumps(m, indent=2, ensure_ascii=False) + '\n')

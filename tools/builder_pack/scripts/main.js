@@ -81,7 +81,6 @@ const GRAFFITI = [
   { x: -11, y: 102, z: -32, block: "sump7:graffiti_seven" },
   { x: 11, y: 102, z: -30, block: "sump7:graffiti_run" },
   { x: 10, y: 102, z: 2, block: "sump7:graffiti_arrow_right" },
-  { x: 16, y: 102, z: 5, block: "sump7:graffiti_0421" },
   { x: 24, y: 102, z: -9, block: "sump7:graffiti_tally" },
   { x: 35, y: 102, z: -4, block: "sump7:graffiti_tally" },
   { x: -2, y: 102, z: 10, block: "sump7:graffiti_tally" },

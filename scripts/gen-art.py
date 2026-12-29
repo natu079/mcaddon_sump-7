@@ -397,13 +397,6 @@ def make_graffiti_textures() -> dict[str, Image.Image]:
     rust = make_rust_wall().resize((64, 64), Image.NEAREST).convert("RGBA")
     out: dict[str, Image.Image] = {}
 
-    out["graffiti_0421"] = _spray_from_mask(
-        rust,
-        _text_mask("0421", FONT_B, 21, 32, 33, -5),
-        (236, 224, 170),
-        seed=11,
-        drips=3,
-    )
     out["graffiti_arrow_left"] = _spray_from_mask(
         wet, _arrow_mask("left"), (226, 190, 72), seed=17, drips=2
     )

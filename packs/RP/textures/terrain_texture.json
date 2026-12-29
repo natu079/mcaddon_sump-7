@@ -21,6 +21,27 @@
     },
     "sump7_emergency_lamp": {
       "textures": "textures/blocks/emergency_lamp"
+    },
+    "sump7_graffiti_0421": {
+      "textures": "textures/blocks/graffiti_0421"
+    },
+    "sump7_graffiti_arrow_left": {
+      "textures": "textures/blocks/graffiti_arrow_left"
+    },
+    "sump7_graffiti_arrow_right": {
+      "textures": "textures/blocks/graffiti_arrow_right"
+    },
+    "sump7_graffiti_arrow_up": {
+      "textures": "textures/blocks/graffiti_arrow_up"
+    },
+    "sump7_graffiti_run": {
+      "textures": "textures/blocks/graffiti_run"
+    },
+    "sump7_graffiti_seven": {
+      "textures": "textures/blocks/graffiti_seven"
+    },
+    "sump7_graffiti_tally": {
+      "textures": "textures/blocks/graffiti_tally"
     }
   }
 }

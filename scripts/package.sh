@@ -54,21 +54,32 @@ rps = [
 
 # Rewrite the internal world name (Bedrock level.dat stores a 2-byte length + UTF-8).
 name = '第七排水槽 — SUMP 7'
-old = 'MiniIndustry Test'.encode('utf-8')
+levelname_file = w / 'levelname.txt'
+old_text = levelname_file.read_text(encoding='utf-8').strip() if levelname_file.exists() else 'Sump 7'
+old = old_text.encode('utf-8')
 new = name.encode('utf-8')
-needle = b'\x11\x00' + old
+needle = len(old).to_bytes(2, 'little') + old
 replacement = len(new).to_bytes(2, 'little') + new
-for fn in ('level.dat', 'level.dat_old'):
-    p = w / fn
-    if p.exists():
-        data = p.read_bytes()
-        if needle in data:
-            p.write_bytes(data.replace(needle, replacement))
-        elif old in data:
-            # Fallback: try updating any length-prefixed occurrence.
-            idx = data.find(old)
-            ln_off = idx - 2
-            p.write_bytes(data[:ln_off] + replacement + data[ln_off + 2 + len(old):])
+if old != new:
+    for fn in ('level.dat', 'level.dat_old'):
+        p = w / fn
+        if p.exists():
+            data = p.read_bytes()
+            changed = False
+            if needle in data:
+                data = data.replace(needle, replacement)
+                changed = True
+            elif old in data:
+                # Fallback: try updating any length-prefixed occurrence.
+                idx = data.find(old)
+                ln_off = idx - 2
+                data = data[:ln_off] + replacement + data[ln_off + 2 + len(old):]
+                changed = True
+            if changed:
+                # Bedrock level.dat has an 8-byte header: magic/version + NBT length.
+                # Keep the NBT length in sync when the level name changes size.
+                data = data[:4] + (len(data) - 8).to_bytes(4, 'little') + data[8:]
+                p.write_bytes(data)
 (w / 'levelname.txt').write_text(name + '\n', encoding='utf-8')
 PY
 

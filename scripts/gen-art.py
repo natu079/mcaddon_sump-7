@@ -6,11 +6,13 @@ from __future__ import annotations
 import random
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 BLOCK_DIR = ROOT / "packs" / "RP" / "textures" / "blocks"
 ART_DIR = ROOT / "art"
+FONT_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+FONT_JP = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
 
 OUTLINE = (6, 10, 14, 255)
 BLACK = (3, 6, 9, 255)
@@ -287,6 +289,155 @@ def make_emergency_lamp() -> Image.Image:
     return img
 
 
+def _spray_from_mask(
+    base: Image.Image,
+    mask: Image.Image,
+    color: tuple[int, int, int],
+    seed: int,
+    drips: int = 3,
+) -> Image.Image:
+    """Composite a rough spray-paint stencil over a 64x64 wall texture."""
+    rng = random.Random(seed)
+    noisy = mask.filter(ImageFilter.GaussianBlur(0.55))
+    paint = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    pp = paint.load()
+    for y in range(64):
+        for x in range(64):
+            v = noisy.getpixel((x, y))
+            if v > 60 + rng.randint(-24, 28):
+                a = int(max(0, min(235, (v - 38) * 1.15)))
+                pp[x, y] = (color[0], color[1], color[2], a)
+
+    # fine overspray / speckle around the stencil
+    wide = mask.filter(ImageFilter.GaussianBlur(2.0))
+    for _ in range(1500):
+        x = rng.randrange(64)
+        y = rng.randrange(64)
+        wv = wide.getpixel((x, y))
+        if wv > 7 and rng.random() < 0.42:
+            a = int(min(70, wv * 0.5 + rng.randrange(4, 24)))
+            cur = pp[x, y]
+            if a > cur[3]:
+                pp[x, y] = (color[0], color[1], color[2], a)
+
+    # a few paint drips running down from the stencil
+    cols = [x for x in range(8, 56) if any(mask.getpixel((x, y)) > 90 for y in range(30, 60))]
+    rng.shuffle(cols)
+    for x in cols[:drips]:
+        ys = [y for y in range(64) if mask.getpixel((x, y)) > 90]
+        if not ys:
+            continue
+        y0 = max(ys)
+        length = rng.randint(3, 10)
+        for k in range(length):
+            yy = y0 + k
+            if yy >= 64:
+                break
+            a = int(205 * (1 - k / (length + 0.8)))
+            for dx in (0, 1):
+                xx = x + dx
+                if 0 <= xx < 64 and a > pp[xx, yy][3]:
+                    pp[xx, yy] = (color[0], color[1], color[2], a)
+
+    out = base.copy()
+    out.alpha_composite(paint)
+    return out
+
+
+def _text_mask(
+    text: str,
+    font_path: str,
+    size: int,
+    cx: int = 32,
+    cy: int = 32,
+    angle: float = 0.0,
+) -> Image.Image:
+    m = Image.new("L", (64, 64), 0)
+    d = ImageDraw.Draw(m)
+    font = ImageFont.truetype(font_path, size)
+    box = d.textbbox((0, 0), text, font=font)
+    w = box[2] - box[0]
+    h = box[3] - box[1]
+    d.text((cx - w / 2 - box[0], cy - h / 2 - box[1]), text, font=font, fill=255)
+    if angle:
+        m = m.rotate(angle, resample=Image.BICUBIC, center=(cx, cy))
+    return m
+
+
+def _arrow_mask(direction: str) -> Image.Image:
+    m = Image.new("L", (64, 64), 0)
+    d = ImageDraw.Draw(m)
+    if direction == "right":
+        pts = [(8, 27), (35, 27), (35, 16), (57, 32), (35, 48), (35, 37), (8, 37)]
+        d.polygon(pts, fill=255)
+        m = m.rotate(-3, resample=Image.BICUBIC, center=(32, 32))
+    elif direction == "left":
+        pts = [(56, 27), (29, 27), (29, 16), (7, 32), (29, 48), (29, 37), (56, 37)]
+        d.polygon(pts, fill=255)
+        m = m.rotate(3, resample=Image.BICUBIC, center=(32, 32))
+    else:  # up
+        pts = [(27, 56), (27, 29), (16, 29), (32, 7), (48, 29), (37, 29), (37, 56)]
+        d.polygon(pts, fill=255)
+    return m
+
+
+def _tally_mask() -> Image.Image:
+    m = Image.new("L", (64, 64), 0)
+    d = ImageDraw.Draw(m)
+    rng = random.Random(41)
+    for i, x in enumerate((13, 21, 29, 37, 45)):
+        jitter = rng.randint(-1, 1)
+        d.line([(x + jitter, 12 + rng.randint(0, 3)), (x, 52 + rng.randint(-2, 2))], fill=255, width=3)
+    d.line([(7, 45), (53, 15)], fill=255, width=3)
+    return m
+
+
+def make_graffiti_textures() -> dict[str, Image.Image]:
+    wet = make_wet_wall().resize((64, 64), Image.NEAREST).convert("RGBA")
+    rust = make_rust_wall().resize((64, 64), Image.NEAREST).convert("RGBA")
+    out: dict[str, Image.Image] = {}
+
+    out["graffiti_0421"] = _spray_from_mask(
+        rust,
+        _text_mask("0421", FONT_B, 21, 32, 33, -5),
+        (236, 224, 170),
+        seed=11,
+        drips=3,
+    )
+    out["graffiti_arrow_left"] = _spray_from_mask(
+        wet, _arrow_mask("left"), (226, 190, 72), seed=17, drips=2
+    )
+    out["graffiti_arrow_right"] = _spray_from_mask(
+        rust, _arrow_mask("right"), (226, 190, 72), seed=19, drips=2
+    )
+    out["graffiti_arrow_up"] = _spray_from_mask(
+        rust, _arrow_mask("up"), (226, 190, 72), seed=23, drips=2
+    )
+    out["graffiti_run"] = _spray_from_mask(
+        wet,
+        _text_mask("逃げろ", FONT_JP, 19, 32, 33, -3),
+        (204, 56, 42),
+        seed=29,
+        drips=4,
+    )
+    seven_mask = _text_mask("VII", FONT_B, 25, 32, 33, -5)
+    ring = Image.new("L", (64, 64), 0)
+    ImageDraw.Draw(ring).ellipse((7, 8, 57, 57), outline=255, width=3)
+    # rough ring + VII
+    for x in range(64):
+        for y in range(64):
+            if ring.getpixel((x, y)) > 0:
+                if (x * 7 + y * 13) % 3 != 0:
+                    seven_mask.putpixel((x, y), max(seven_mask.getpixel((x, y)), 220))
+    out["graffiti_seven"] = _spray_from_mask(
+        wet, seven_mask, (210, 70, 52), seed=31, drips=3
+    )
+    out["graffiti_tally"] = _spray_from_mask(
+        rust, _tally_mask(), (214, 208, 192), seed=37, drips=2
+    )
+    return out
+
+
 TEXTURES = {
     "wet_wall": make_wet_wall,
     "drain_tile": make_drain_tile,
@@ -305,15 +456,23 @@ def main() -> None:
         img = fn()
         images[name] = img
         img.resize((64, 64), Image.NEAREST).save(BLOCK_DIR / f"{name}.png")
+    graffiti = make_graffiti_textures()
+    for name, img in graffiti.items():
+        img.save(BLOCK_DIR / f"{name}.png")
     # Contact sheet for quick review.
-    names = list(TEXTURES)
-    sheet = Image.new("RGBA", (len(names) * 72 + 8, 160), (18, 22, 26, 255))
+    names = list(TEXTURES) + list(graffiti)
+    cols = 7
+    rows = (len(names) + cols - 1) // cols
+    sheet = Image.new("RGBA", (cols * 72 + 8, rows * 92 + 8), (18, 22, 26, 255))
     d = ImageDraw.Draw(sheet)
+    all_images = {**images, **graffiti}
     for i, name in enumerate(names):
-        big = images[name].resize((128, 128), Image.NEAREST)
-        x = 8 + i * 72
-        sheet.alpha_composite(images[name].resize((64, 64), Image.NEAREST), (x, 8))
-        d.text((x, 76), name.replace("_", " "), fill=(210, 220, 224, 255))
+        col = i % cols
+        row = i // cols
+        x = 8 + col * 72
+        y = 8 + row * 92
+        sheet.alpha_composite(all_images[name].resize((64, 64), Image.NEAREST), (x, y))
+        d.text((x, y + 68), name.replace("graffiti_", "g:"), fill=(210, 220, 224, 255))
     sheet.save(ART_DIR / "block_textures_preview.png")
 
 

@@ -131,6 +131,10 @@ let ambientAt = 0;
 let silhouetteCooldown = false;
 const fogApplied = new Map();
 const playerZones = new Map();
+const pendingMessages = [];
+let titleBusyUntil = 0;
+const TITLE_FADE_IN = 6;
+const TITLE_FADE_OUT = 14;
 let fogWarned = false;
 
 function wd(key) {
@@ -200,13 +204,23 @@ function clearHostileMobs() {
   if (removed > 0) console.log(`[sump7] cleared ${removed} hostile mobs`);
 }
 
-function titleAll(title, subtitle, stayDuration = 36) {
+function reserveTitle(durationTicks) {
+  const until = system.currentTick + Math.max(0, durationTicks);
+  if (until > titleBusyUntil) titleBusyUntil = until;
+}
+
+function titleBusy() {
+  return system.currentTick < titleBusyUntil;
+}
+
+function titleAll(title, subtitle, stayDuration = 50) {
+  reserveTitle(TITLE_FADE_IN + stayDuration + TITLE_FADE_OUT);
   for (const player of world.getPlayers()) {
     try {
       player.onScreenDisplay.setTitle(title, {
-        fadeInDuration: 6,
+        fadeInDuration: TITLE_FADE_IN,
         stayDuration,
-        fadeOutDuration: 14,
+        fadeOutDuration: TITLE_FADE_OUT,
         subtitle,
       });
     } catch {
@@ -292,13 +306,42 @@ function playAt(soundId, location, volume, pitch) {
   }
 }
 
-function announce(text) {
+function deliverMessage(text, playerId) {
   for (const player of world.getPlayers()) {
     try {
+      if (playerId && player.id !== playerId) continue;
       player.sendMessage(text);
     } catch {
       // ignore
     }
+  }
+}
+
+function announce(text) {
+  if (titleBusy()) {
+    pendingMessages.push({ text });
+    return;
+  }
+  deliverMessage(text);
+}
+
+function messagePlayer(player, text) {
+  if (titleBusy()) {
+    pendingMessages.push({ text, playerId: player.id });
+    return;
+  }
+  try {
+    player.sendMessage(text);
+  } catch {
+    // ignore
+  }
+}
+
+function flushPendingMessages() {
+  if (titleBusy() || pendingMessages.length === 0) return;
+  const queue = pendingMessages.splice(0, pendingMessages.length);
+  for (const item of queue) {
+    deliverMessage(item.text, item.playerId);
   }
 }
 
@@ -336,17 +379,17 @@ function checkZoneMessages(player, breakers) {
       loc.x >= x1 && loc.x <= x2 + 1 && loc.z >= z1 && loc.z <= z2 + 1;
     if (!zones.has("cold") && inside(-10, -38, 10, -24)) {
       zones.add("cold");
-      player.sendMessage("§8冷気と、かすかな腐敗臭がする…");
+      messagePlayer(player, "§8冷気と、かすかな腐敗臭がする…");
       playAt("ambient.cave", { x: loc.x, y: loc.y + 1, z: loc.z }, 0.35, 0.65);
     }
     if (!zones.has("archive") && inside(20, -8, 34, 4)) {
       zones.add("archive");
-      player.sendMessage("§8棚の奥で、紙が擦れる音がした…");
+      messagePlayer(player, "§8棚の奥で、紙が擦れる音がした…");
     }
     if (!zones.has("elevator") && inside(1, 22, 15, 34)) {
       zones.add("elevator");
       if (breakers < 3) {
-        player.sendMessage("§7エレベーターは動かない。ブレーカーが足りないようだ。");
+        messagePlayer(player, "§7エレベーターは動かない。ブレーカーが足りないようだ。");
       }
     }
   } catch {
@@ -485,6 +528,7 @@ function startGameIfNeeded(player) {
   startTimer();
   setGoal(goalFor(countBreakers(), false), true);
   try {
+    reserveTitle(10 + 72 + 16);
     player.onScreenDisplay.setTitle("§8§l第七排水槽 — SUMP 7", {
       fadeInDuration: 10,
       stayDuration: 72,
@@ -492,14 +536,16 @@ function startGameIfNeeded(player) {
       subtitle: "§7排水ポンプ停止 — 水位上昇中",
     });
     player.playSound("ambient.cave", { volume: 0.3, pitch: 0.7 });
-    player.sendMessage("§8第七排水槽 — SUMP 7");
-    player.sendMessage(
+    messagePlayer(player, "§8第七排水槽 — SUMP 7");
+    messagePlayer(
+      player,
       "§7排水ポンプが止まり、水位が上がっている。3つのブレーカーを復旧して南のエレベーターから脱出しろ。"
     );
-    player.sendMessage(
+    messagePlayer(
+      player,
       "§7予備バッテリー×2を支給。インベントリのクラフトでライトとバッテリーを組み合わせると残量が100%に戻る。"
     );
-    player.sendMessage("§8ジャンプスケアのテスト: チャットで /horror_kit:jumpscare");
+    messagePlayer(player, "§8ジャンプスケアのテスト: チャットで /horror_kit:jumpscare");
   } catch {
     // ignore
   }
@@ -584,7 +630,7 @@ function onBreakerReached(n) {
         }
       }
       announce("§8背後でシャッターが閉まる音がした…");
-    }, 24);
+    }, 80);
   }
 }
 
@@ -641,24 +687,25 @@ function startAscent() {
   console.log("[sump7] ascent started");
   system.runTimeout(() => {
     run("escape_kit:success");
+    reserveTitle(6 + 52 + 14);
     goalText = "";
     setGoal("脱出成功", true);
     system.runTimeout(() => {
       announce("§8エレベーターは静かに地上へ上がっていく。");
       playAll("ambient.cave", 0.25, 0.6);
-    }, 55);
+    }, 85);
     system.runTimeout(() => {
       announce("§8モニターの向こうで、第七排水槽が濁った水に沈んでいくのが見えた。");
       playAll("random.splash", 0.35, 0.7);
-    }, 115);
+    }, 145);
     system.runTimeout(() => {
       announce("§8——第七排水槽は、静かに水没した。");
       playAll("ambient.cave", 0.25, 0.55);
-    }, 175);
+    }, 205);
     system.runTimeout(() => {
       announce("§7手元には、佐伯が残したメモだけが残っている。");
-    }, 235);
-  }, 55);
+    }, 265);
+  }, 80);
 }
 
 function stalkerNearAnyPlayer(range) {
@@ -696,6 +743,7 @@ function tick() {
   const breakers = countBreakers();
   const wasEscaped = escaped || wd(DP.ESCAPED) === true;
   escaped = wasEscaped;
+  flushPendingMessages();
 
   if (lastBreakerCount === null) {
     lastBreakerCount = breakers;
@@ -716,6 +764,8 @@ function tick() {
       if (openGate(GATES.archive)) {
         setWd(DP.ARCHIVE_OPEN, true);
         console.log("[sump7] archive gate open");
+        // The lock UI shows its own title; wait it out before sending chat text.
+        reserveTitle(80);
         announce("§7奥で重い扉が開く音がした…");
         playArchiveSilhouette();
       }
@@ -816,6 +866,8 @@ world.afterEvents.worldLoad.subscribe(() => {
   lastWaterStage = 0;
   ambientAt = 0;
   silhouetteCooldown = false;
+  pendingMessages.length = 0;
+  titleBusyUntil = 0;
   fogApplied.clear();
   playerZones.clear();
   fogWarned = false;

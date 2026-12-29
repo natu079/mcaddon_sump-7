@@ -268,6 +268,16 @@ async function build() {
         console.warn(`[sump7-builder] command ${cmd}: ${String(error)}`);
       }
     }
+    try {
+      for (const mob of dim.getEntities({
+        families: ["monster"],
+        excludeTypes: ["horror_kit:stalker"],
+      })) {
+        mob.remove();
+      }
+    } catch {
+      // no monsters present
+    }
     log("DONE");
     return "built";
   } finally {

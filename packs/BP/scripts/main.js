@@ -114,7 +114,40 @@ function encodeText(text) {
   return String(text).replace(/ /g, "_").replace(/\n/g, "｜");
 }
 
+function runQuiet(cmd) {
+  try {
+    return getDim().runCommand(cmd);
+  } catch {
+    return undefined;
+  }
+}
+
+function clearHostileMobs() {
+  let removed = 0;
+  try {
+    const monsters = getDim().getEntities({
+      families: ["monster"],
+      excludeTypes: ["horror_kit:stalker"],
+    });
+    for (const mob of monsters) {
+      try {
+        mob.remove();
+        removed++;
+      } catch {
+        // Entity may have unloaded already.
+      }
+    }
+  } catch {
+    // Dimension not loaded yet.
+  }
+  if (removed > 0) console.log(`[sump7] cleared ${removed} hostile mobs`);
+}
+
 function configureKits() {
+  // The map is a stealth exploration experience: disable natural hostile
+  // spawns and clear any vanilla monsters that were already present.
+  runQuiet("gamerule doMobSpawning false");
+  clearHostileMobs();
   // Keep the key rooms loaded so off-screen breakers and gates stay readable.
   for (const cmd of [
     "tickingarea add circle -27 102 -9 2 sump_pump",
@@ -288,6 +321,9 @@ function setupPlayer(player, initialSpawn) {
 }
 
 function tick() {
+  // Keep the facility free of vanilla hostile mobs, even in chunks that load
+  // after the initial cleanup.
+  clearHostileMobs();
   const breakers = countBreakers();
   escaped = escaped || wd(DP.ESCAPED) === true;
 

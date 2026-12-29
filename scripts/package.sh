@@ -36,26 +36,29 @@ import json, sys
 from pathlib import Path
 w = Path(sys.argv[1])
 bps = [
-    ['6083fd03-8198-4cee-b7b8-b43106591db4', [1, 0, 0]],
-    ['bdb7250e-ac3d-42f2-b904-8f136e766d42', [1, 0, 0]],
+    ['6083fd03-8198-4cee-b7b8-b43106591db4', [0, 1, 0]],
+    ['bdb7250e-ac3d-42f2-b904-8f136e766d42', [0, 1, 0]],
     ['011b0cdd-30cf-49f9-b1e8-24f4c21a001c', [1, 0, 0]],
 ]
 # Stamp the release version into the packaged pack manifests and world pack lists
 # so returning clients refresh their cached resources.
 rps = [
-    ['8ab63ba7-c88e-446f-a794-1ab3f1c9d41e', [1, 0, 0]],
-    ['be9561fa-0aee-4a37-b444-ca6dc7a60f13', [1, 0, 0]],
+    ['8ab63ba7-c88e-446f-a794-1ab3f1c9d41e', [0, 1, 0]],
+    ['be9561fa-0aee-4a37-b444-ca6dc7a60f13', [0, 1, 0]],
     ['6e7eaf91-f633-4b6c-a03f-364aff0bd5df', [1, 0, 0]],
 ]
-rp_uuids = {u for u, _ in rps}
+rp_versions = {u: v for u, v in rps}
 for rp_dir in (w / 'resource_packs').iterdir():
     mf = rp_dir / 'manifest.json'
     if not mf.exists():
         continue
     m = json.loads(mf.read_text())
-    m['header']['version'] = [1, 0, 0]
+    ver = rp_versions.get(m.get('header', {}).get('uuid'))
+    if not ver:
+        continue
+    m['header']['version'] = ver
     for mod in m.get('modules', []):
-        mod['version'] = [1, 0, 0]
+        mod['version'] = ver
     mf.write_text(json.dumps(m, indent=2, ensure_ascii=False) + '\n')
 for bp_dir in (w / 'behavior_packs').iterdir():
     mf = bp_dir / 'manifest.json'
@@ -64,8 +67,9 @@ for bp_dir in (w / 'behavior_packs').iterdir():
     m = json.loads(mf.read_text())
     changed = False
     for dep in m.get('dependencies', []):
-        if dep.get('uuid') in rp_uuids:
-            dep['version'] = [1, 0, 0]
+        ver = rp_versions.get(dep.get('uuid'))
+        if ver:
+            dep['version'] = ver
             changed = True
     if changed:
         mf.write_text(json.dumps(m, indent=2, ensure_ascii=False) + '\n')

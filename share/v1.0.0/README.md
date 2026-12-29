@@ -13,8 +13,8 @@
 
 ## バージョン
 - v1.0.0（初回リリース）
-  - Horror Kit v1.0.0
-  - Escape Kit v1.0.0
+  - Horror Kit v0.1.0
+  - Escape Kit v0.1.0
   - SUMP 7 Map Logic v1.0.0
 
 ## 注意

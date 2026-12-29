@@ -1,4 +1,4 @@
-第七排水槽 — SUMP 7（v1.0.0）
+第七排水槽 — SUMP 7
 
 ――排水ポンプ停止。水位、上昇中。
 
@@ -42,15 +42,10 @@
 ・湿った壁、排水タイル、錆びた鉄板、配管、グレーチング、非常灯の専用ブロック
 ・通常の敵対モブ（ゾンビ・スケルトン・クリーパー等）は出現しません
 
-■ 操作
-・撮影用タイトル: /sump7:title [scene] でゲーム内タイトルを再生
-  scene: intro / breaker_a / breaker_b / breaker_c / elevator / ascent / success / lock / caught
-・ジャンプスケアのテスト: /horror_kit:jumpscare（ダメージなし）
-
 ■ 同梱アドオン
-・Horror Kit v1.0.0
-・Escape Kit v1.0.0
-・SUMP 7 Map Logic v1.0.0
+・Horror Kit
+・Escape Kit
+・SUMP 7 Map Logic
 
 ■ 注意
 ※本ワールドは、開発中のアドオン（Horror Kit / Escape Kit）の試験ワールドです。

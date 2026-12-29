@@ -5,6 +5,8 @@
 ## ファイル
 - `SUMP7_v0.1.0.mcworld` — スーパーフラット専用ワールド本体（Horror Kit / Escape Kit / Map Logic / 専用ブロック / 落書き同梱）
 - `world_icon.jpeg` — ワールドアイコン
+- `mcpedl_thumbnail_720x340.png` — ストア用サムネイル（720×340）
+- `thumbnail_1280x720.png` — 16:9サムネイル（1280×720）
 - `description-ja.txt` — 説明文
 
 ## バージョン

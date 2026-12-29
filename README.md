@@ -91,6 +91,7 @@ Minecraft 統合版（Bedrock Edition）向けの**ソロ用ホラー探索・�
 - `packs/BP/` — マップ専用の進行スクリプト
 - `tools/builder_pack/` — 施設を自動生成する開発用ビルダー
 - `scripts/gen-art.py` — 専用ブロックとスプレー落書きのテクスチャを生成
+- `scripts/gen-thumbnail.py` — ストア用・16:9サムネイルを生成
 - `scripts/package.sh` — 共有キットと専用ブロックを同梱して `.mcworld` を作成
 - `art/world_icon.jpeg` — ワールドアイコン
 - `dist/` — 生成物（git 管理外）

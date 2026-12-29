@@ -1,0 +1,22 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": {
+      "identifier": "sump7:facility"
+    },
+    "distance": {
+      "air": {
+        "fog_start": 9.0,
+        "fog_end": 34.0,
+        "fog_color": "#0b1418",
+        "render_distance_type": "fixed"
+      },
+      "water": {
+        "fog_start": 0.0,
+        "fog_end": 12.0,
+        "fog_color": "#0a262c",
+        "render_distance_type": "fixed"
+      }
+    }
+  }
+}

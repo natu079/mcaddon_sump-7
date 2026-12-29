@@ -25,8 +25,22 @@ const GATES = {
   exit: { from: { x: 7, y: 101, z: 22 }, to: { x: 9, y: 105, z: 22 } },
 };
 
-// Glass water gauge in the hub north wall: x 2..4, window z=-6, shaft z=-7.
+// Glass water gauge in the hub north wall: window z=-6, shaft z=-7.
 const WATER = { x1: 3, x2: 4, z: -7, baseY: 101, maxY: 104, maxLayers: 4 };
+const FOG_TAG = "sump7_fog";
+const SOUND_EMITTERS = [
+  { x: 0.5, y: 103, z: -3.5 },
+  { x: -9.5, y: 103, z: 0.5 },
+  { x: -27.5, y: 103, z: -2.5 },
+  { x: 0.5, y: 103, z: -10.5 },
+  { x: -8, y: 103, z: -21 },
+  { x: -21, y: 103, z: -21 },
+  { x: 9.5, y: 103, z: 0.5 },
+  { x: 27, y: 103, z: -2 },
+  { x: 0.5, y: 103, z: 10.5 },
+  { x: 8, y: 103, z: 28 },
+  { x: 0.5, y: 103, z: -31 },
+];
 
 const PATROL = [
   [-27, 101, -2],
@@ -110,6 +124,10 @@ let huntPending = false;
 let lastWaterStage = 0;
 let endingStarted = false;
 let ambientAt = 0;
+let silhouetteCooldown = false;
+const fogApplied = new Map();
+const playerZones = new Map();
+let fogWarned = false;
 
 function wd(key) {
   try {
@@ -262,6 +280,14 @@ function playAll(soundId, volume, pitch) {
   }
 }
 
+function playAt(soundId, location, volume, pitch) {
+  try {
+    getDim().playSound(soundId, location, { volume, pitch });
+  } catch {
+    // ignore
+  }
+}
+
 function announce(text) {
   for (const player of world.getPlayers()) {
     try {
@@ -272,10 +298,97 @@ function announce(text) {
   }
 }
 
+function fogForBreakers(breakers) {
+  return breakers >= 2 ? "sump7:flood" : "sump7:facility";
+}
+
+function applyFog(player, fogId, force = false) {
+  if (!force && fogApplied.get(player.id) === fogId) return;
+  try {
+    try {
+      player.fogSettings.remove(FOG_TAG);
+    } catch {
+      // ignore
+    }
+    player.fogSettings.push(fogId, FOG_TAG);
+    fogApplied.set(player.id, fogId);
+  } catch (error) {
+    if (!fogWarned) {
+      fogWarned = true;
+      console.warn(`[sump7] fog unavailable: ${String(error)}`);
+    }
+  }
+}
+
+function checkZoneMessages(player, breakers) {
+  try {
+    const loc = player.location;
+    let zones = playerZones.get(player.id);
+    if (!zones) {
+      zones = new Set();
+      playerZones.set(player.id, zones);
+    }
+    const inside = (x1, z1, x2, z2) =>
+      loc.x >= x1 && loc.x <= x2 + 1 && loc.z >= z1 && loc.z <= z2 + 1;
+    if (!zones.has("cold") && inside(-10, -38, 10, -24)) {
+      zones.add("cold");
+      player.sendMessage("§8冷気と、かすかな腐敗臭がする…");
+      playAt("ambient.cave", { x: loc.x, y: loc.y + 1, z: loc.z }, 0.35, 0.65);
+    }
+    if (!zones.has("archive") && inside(20, -8, 34, 4)) {
+      zones.add("archive");
+      player.sendMessage("§8棚の奥で、紙が擦れる音がした…");
+    }
+    if (!zones.has("elevator") && inside(1, 22, 15, 34)) {
+      zones.add("elevator");
+      if (breakers < 3) {
+        player.sendMessage("§7エレベーターは動かない。ブレーカーが足りないようだ。");
+      }
+    }
+  } catch {
+    // ignore
+  }
+}
+
+function playArchiveSilhouette() {
+  if (silhouetteCooldown) return;
+  silhouetteCooldown = true;
+  system.runTimeout(() => {
+    silhouetteCooldown = false;
+    if (escaped) return;
+    try {
+      const dim = getDim();
+      const pos = { x: 27.5, y: 101, z: -2.5 };
+      const ghost = dim.spawnEntity("horror_kit:stalker", pos);
+      try {
+        ghost.teleport(pos, {
+          dimension: dim,
+          rotation: { x: 0, y: 90 },
+          checkForBlocks: false,
+        });
+      } catch {
+        // ignore
+      }
+      playAt("ambient.cave", { x: pos.x, y: 102, z: pos.z }, 0.6, 0.55);
+      system.runTimeout(() => {
+        try {
+          ghost.remove();
+        } catch {
+          // ignore
+        }
+      }, 18);
+    } catch {
+      // ignore
+    }
+  }, 25);
+  announce("§8ゲートの奥で、何かが横切った気がした…");
+}
+
 function openGate(gate) {
   try {
     getDim().fillBlocks(new BlockVolume(gate.from, gate.to), "minecraft:air");
     playAll("random.click", 0.55, 0.65);
+    playAll("block.iron_door.open", 0.55, 0.55);
     return true;
   } catch (error) {
     console.warn(`[sump7] openGate failed: ${String(error)}`);
@@ -403,6 +516,7 @@ function setupPlayer(player, initialSpawn) {
     // ignore
   }
   ensureFlashlight(player);
+  applyFog(player, fogForBreakers(countBreakers()), true);
   if (initialSpawn) {
     startGameIfNeeded(player);
   } else {
@@ -528,6 +642,7 @@ function tick() {
         setWd(DP.ARCHIVE_OPEN, true);
         console.log("[sump7] archive gate open");
         announce("§7奥で重い扉が開く音がした…");
+        playArchiveSilhouette();
       }
     }
   }
@@ -564,17 +679,31 @@ function tick() {
     }
   }
 
-  // Ambient sewer / facility sounds.
+  // Per-player fog stage and zone hints.
+  for (const player of world.getPlayers()) {
+    try {
+      applyFog(player, fogForBreakers(breakers));
+      checkZoneMessages(player, breakers);
+    } catch {
+      // ignore player leaving
+    }
+  }
+
+  // Positional ambient sewer / facility sounds.
   if (!escaped && world.getPlayers().length > 0 && system.currentTick >= ambientAt) {
-    ambientAt = system.currentTick + 300 + Math.floor(Math.random() * 300);
+    ambientAt = system.currentTick + 240 + Math.floor(Math.random() * 300);
     const sounds = [
-      ["ambient.cave", 0.25, 0.75],
-      ["random.splash", 0.18, 0.9],
-      ["block.iron_door.open", 0.12, 0.55],
-      ["ambient.cave", 0.2, 1.05],
+      ["ambient.cave", 0.5, 0.7],
+      ["random.splash", 0.45, 0.85],
+      ["block.iron_door.open", 0.35, 0.5],
+      ["random.click", 0.4, 0.6],
+      ["block.iron_door.close", 0.3, 0.45],
+      ["ambient.cave", 0.45, 1.05],
     ];
     const pick = sounds[Math.floor(Math.random() * sounds.length)];
-    playAll(pick[0], pick[1], pick[2]);
+    const emitter =
+      SOUND_EMITTERS[Math.floor(Math.random() * SOUND_EMITTERS.length)];
+    if (emitter) playAt(pick[0], emitter, pick[1], pick[2]);
   }
 
   if (
@@ -595,6 +724,10 @@ world.afterEvents.worldLoad.subscribe(() => {
   huntPending = false;
   lastWaterStage = 0;
   ambientAt = 0;
+  silhouetteCooldown = false;
+  fogApplied.clear();
+  playerZones.clear();
+  fogWarned = false;
   console.log("[sump7] loaded");
   system.runTimeout(() => configureKits(), 5);
 });
@@ -603,6 +736,11 @@ world.afterEvents.playerSpawn.subscribe((event) => {
   const player = event.player;
   const initial = event.initialSpawn;
   system.run(() => setupPlayer(player, initial));
+});
+
+world.afterEvents.playerLeave.subscribe((event) => {
+  fogApplied.delete(event.playerId);
+  playerZones.delete(event.playerId);
 });
 
 system.runInterval(tick, 10);

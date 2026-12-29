@@ -1,0 +1,30 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "SUMP 7 Builder (dev only)",
+    "description": "Temporary map builder for SUMP 7",
+    "uuid": "975e90d2-79e3-4e9b-833b-881ebc264404",
+    "version": [0, 1, 0],
+    "min_engine_version": [1, 26, 70]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "e0ee888a-e7fd-4dff-af55-550570e9005d",
+      "version": [0, 1, 0]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "4c447396-8c2b-4371-ae2d-723d8250348b",
+      "version": [0, 1, 0],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.12.0"
+    }
+  ]
+}

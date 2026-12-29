@@ -1,0 +1,26 @@
+{
+  "resource_pack_name": "sump7",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "sump7_wet_wall": {
+      "textures": "textures/blocks/wet_wall"
+    },
+    "sump7_drain_tile": {
+      "textures": "textures/blocks/drain_tile"
+    },
+    "sump7_rust_wall": {
+      "textures": "textures/blocks/rust_wall"
+    },
+    "sump7_pipe": {
+      "textures": "textures/blocks/pipe"
+    },
+    "sump7_drain_grate": {
+      "textures": "textures/blocks/drain_grate"
+    },
+    "sump7_emergency_lamp": {
+      "textures": "textures/blocks/emergency_lamp"
+    }
+  }
+}

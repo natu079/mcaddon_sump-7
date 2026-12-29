@@ -102,10 +102,6 @@ function set(dim, x, y, z, block) {
   }
 }
 
-function setWorld(key, value) {
-  world.setDynamicProperty(key, value);
-}
-
 async function build() {
   if (building) return "already building";
   building = true;
@@ -127,35 +123,72 @@ async function build() {
     await wait(1);
     log("rooms carved");
 
-    // Floors and ceiling trim.
-    for (const [name, [x1, z1, x2, z2]] of Object.entries(ROOMS)) {
-      const floor =
-        name === "cold"
-          ? "minecraft:polished_blackstone"
-          : name.includes("corr")
-            ? "minecraft:deepslate_tiles"
-            : "minecraft:polished_deepslate";
-      fill(dim, x1, 100, z1, x2, 100, z2, floor);
+    // Dedicated floor tiles.
+    for (const [, [x1, z1, x2, z2]] of Object.entries(ROOMS)) {
+      fill(dim, x1, 100, z1, x2, 100, z2, "sump7:drain_tile");
     }
     await wait(1);
     log("floors done");
 
-    // Wall trims and small pipes.
-    fill(dim, -6, 100, -6, 6, 100, -6, "minecraft:deepslate_tiles");
-    // Pipes along wall tops.
-    fill(dim, -33, 105, -8, -20, 105, -8, "minecraft:copper_block");
-    fill(dim, -33, 105, 8, -20, 105, 8, "minecraft:oxidized_copper");
-    fill(dim, 20, 105, 8, 33, 105, 8, "minecraft:copper_block");
-    fill(dim, -11, 105, -40, 11, 105, -40, "minecraft:oxidized_copper");
-    fill(dim, -7, 105, 31, 7, 105, 31, "minecraft:copper_block");
-    // Corridor ribs.
+    // Line the room walls and ceilings with SUMP 7's own blocks.
+    const WALL_STYLE = {
+      hub: ["sump7:wet_wall", "sump7:wet_wall"],
+      west_corr: ["sump7:wet_wall", "sump7:wet_wall"],
+      pump: ["sump7:wet_wall", "sump7:wet_wall"],
+      east_corr: ["sump7:rust_wall", "sump7:wet_wall"],
+      archive: ["sump7:rust_wall", "sump7:rust_wall"],
+      north_corr: ["sump7:wet_wall", "sump7:wet_wall"],
+      cold: ["sump7:wet_wall", "sump7:wet_wall"],
+      south_corr: ["sump7:rust_wall", "sump7:wet_wall"],
+      elevator: ["sump7:rust_wall", "sump7:rust_wall"],
+    };
+    const replaceIf = (x, y, z, from, to) => {
+      try {
+        if (dim.getBlock({ x, y, z })?.typeId === from) {
+          dim.setBlockType({ x, y, z }, to);
+        }
+      } catch {
+        // ignore
+      }
+    };
+    for (const [name, [x1, z1, x2, z2]] of Object.entries(ROOMS)) {
+      const [wall, ceiling] = WALL_STYLE[name] ?? ["sump7:wet_wall", "sump7:wet_wall"];
+      for (let y = 101; y <= 105; y++) {
+        for (let x = x1 - 1; x <= x2 + 1; x++) {
+          replaceIf(x, y, z1 - 1, "minecraft:deepslate", wall);
+          replaceIf(x, y, z2 + 1, "minecraft:deepslate", wall);
+        }
+        for (let z = z1; z <= z2; z++) {
+          replaceIf(x1 - 1, y, z, "minecraft:deepslate", wall);
+          replaceIf(x2 + 1, y, z, "minecraft:deepslate", wall);
+        }
+      }
+      for (let x = x1 - 1; x <= x2 + 1; x++) {
+        for (let z = z1 - 1; z <= z2 + 1; z++) {
+          replaceIf(x, 106, z, "minecraft:deepslate", ceiling);
+        }
+      }
+      await wait(1);
+    }
+    log("wall lining done");
+
+    // Overhead pipe runs along the wall tops.
+    fill(dim, -33, 105, -8, -20, 105, -8, "sump7:pipe");
+    fill(dim, -33, 105, 8, -20, 105, 8, "sump7:pipe");
+    fill(dim, 20, 105, 8, 33, 105, 8, "sump7:pipe");
+    fill(dim, 20, 105, -8, 33, 105, -8, "sump7:pipe");
+    fill(dim, -11, 105, -40, 11, 105, -40, "sump7:pipe");
+    fill(dim, -11, 105, -25, 11, 105, -25, "sump7:pipe");
+    fill(dim, -7, 105, 31, 7, 105, 31, "sump7:pipe");
+    fill(dim, -7, 105, 19, 7, 105, 19, "sump7:pipe");
+    // Corridor ribs and floor drain strips.
     for (const x of [-16, -10, 10, 16]) {
-      fill(dim, x, 100, -2, x, 100, 2, "minecraft:deepslate_tiles");
-      set(dim, x, 102, -2, "minecraft:deepslate_tiles");
-      set(dim, x, 102, 2, "minecraft:deepslate_tiles");
+      fill(dim, x, 100, -2, x, 100, 2, "sump7:drain_grate");
+      fill(dim, x, 101, -2, x, 104, -2, "sump7:pipe");
+      fill(dim, x, 101, 2, x, 104, 2, "sump7:pipe");
     }
     for (const z of [-22, -17, -12, 10, 14, 24, 28]) {
-      fill(dim, -2, 100, z, 2, 100, z, "minecraft:deepslate_tiles");
+      fill(dim, -2, 100, z, 2, 100, z, "sump7:drain_grate");
     }
     await wait(1);
 
@@ -184,20 +217,19 @@ async function build() {
     // Final switch block visible marker: redstone lamp beside it? use a soul lantern on wall? skip.
     await wait(1);
 
-    // Dim lights.
+    // Emergency lamps set into the ceiling (dim, steady light).
     const lights = [
-      [5, 101, -5],
-      [-32, 101, -6],
-      [32, 101, -6],
-      [-10, 101, -27],
-      [10, 101, -38],
-      [6, 101, 29],
-      [1, 101, -15],
-      [10, 101, 1],
-      [-10, 101, -1],
-      [1, 101, 15],
+      [0, 105, 0], [4, 105, -4], [-4, 105, 4],
+      [-27, 105, 0], [-27, 105, -12], [-24, 105, 4],
+      [27, 105, 0], [24, 105, -5], [30, 105, 5],
+      [-6, 105, -32], [6, 105, -32], [0, 105, -38],
+      [0, 105, 25], [-5, 105, 29], [5, 105, 29],
+      [-12, 105, 0], [-16, 105, 0],
+      [12, 105, 0], [16, 105, 0],
+      [0, 105, -14], [0, 105, -20],
+      [0, 105, 12], [0, 105, 16],
     ];
-    for (const [x, y, z] of lights) set(dim, x, y, z, "minecraft:soul_lantern");
+    for (const [x, y, z] of lights) set(dim, x, y, z, "sump7:emergency_lamp");
     // Crates / barrels / small props.
     const props = [
       [-33, 101, -6, "minecraft:barrel"],
@@ -209,45 +241,15 @@ async function build() {
       [7, 101, 30, "minecraft:barrel"],
     ];
     for (const [x, y, z, b] of props) set(dim, x, y, z, b);
-    // Puddles.
-    for (const [x, z] of [[-12, 1], [-13, 1], [9, -1], [10, -1], [0, -18], [1, -18], [25, -3], [26, -3]]) {
-      set(dim, x, 100, z, "minecraft:light_blue_stained_glass");
+    // Floor drains and wet patches.
+    for (const [x, z] of [[-12, 1], [-13, 1], [9, -1], [10, -1], [0, -18], [1, -18], [25, -3], [26, -3], [-8, -30], [-7, -30], [3, 8], [4, 8], [-28, -3], [-28, -4]]) {
+      set(dim, x, 100, z, "sump7:drain_grate");
     }
     // Wall details: iron bars vents.
     for (const [x, y, z] of [[-6, 104, -6], [6, 104, -6], [-34, 104, 0], [34, 104, 0], [-12, 104, -40], [12, 104, -40]]) {
       set(dim, x, y, z, "minecraft:iron_bars");
     }
     await wait(1);
-
-    // World state / kit configuration.
-    setWorld("horror_kit:patrol", JSON.stringify(PATROL));
-    setWorld("horror_kit:hunt_active", false);
-    setWorld("horror_kit:autogive", true);
-    setWorld("horror_kit:drain_seconds", 420);
-    setWorld("horror_kit:last_caught", undefined);
-    setWorld("escape_kit:goal", "ブレーカーを復旧する (0/3)");
-    setWorld("escape_kit:timer_end", undefined);
-    setWorld("escape_kit:result", undefined);
-    setWorld("escape_kit:last_switch", undefined);
-    setWorld("escape_kit:last_unlock", undefined);
-    setWorld("escape_kit:lock_codes", JSON.stringify({ [`${OW}|${LOCK[0]},${LOCK[1]},${LOCK[2]}`]: "0421" }));
-    setWorld("escape_kit:notes", JSON.stringify(NOTES_DATA));
-    setWorld(
-      "escape_kit:note_bind",
-      JSON.stringify({
-        [`${OW}|4,102,7`]: "intro",
-        [`${OW}|-23,102,-9`]: "pump",
-        [`${OW}|24,102,9`]: "archive",
-        [`${OW}|-4,102,-41`]: "cold",
-      })
-    );
-    setWorld("sump7:started", false);
-    setWorld("sump7:hunt_started", false);
-    setWorld("sump7:archive_open", false);
-    setWorld("sump7:north_open", false);
-    setWorld("sump7:exit_open", false);
-    setWorld("sump7:escaped", false);
-    setWorld("sump7:last_goal", "");
 
     // World spawn / rules via commands (best effort).
     for (const cmd of [

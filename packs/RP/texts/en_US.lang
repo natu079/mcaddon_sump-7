@@ -1,0 +1,6 @@
+tile.sump7:wet_wall.name=Wet Wall
+tile.sump7:drain_tile.name=Drain Tile
+tile.sump7:rust_wall.name=Rusty Panel
+tile.sump7:pipe.name=Old Pipe
+tile.sump7:drain_grate.name=Drain Grate
+tile.sump7:emergency_lamp.name=Emergency Lamp

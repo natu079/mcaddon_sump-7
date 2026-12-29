@@ -28,6 +28,7 @@ cp -a "$ROOT/horror-kit/build/RP" "$STAGE/world/resource_packs/horror-kit_rp"
 cp -a "$ROOT/escape-kit/build/BP" "$STAGE/world/behavior_packs/escape-kit_bp"
 cp -a "$ROOT/escape-kit/build/RP" "$STAGE/world/resource_packs/escape-kit_rp"
 cp -a "$PROJ/packs/BP" "$STAGE/world/behavior_packs/sump7_map_bp"
+cp -a "$PROJ/packs/RP" "$STAGE/world/resource_packs/sump7_rp"
 
 # Ensure only release packs are enabled.
 python3 - "$STAGE/world" <<'PY'
@@ -42,6 +43,7 @@ bps = [
 rps = [
     ['8ab63ba7-c88e-446f-a794-1ab3f1c9d41e', [0, 1, 0]],
     ['be9561fa-0aee-4a37-b444-ca6dc7a60f13', [0, 1, 0]],
+    ['6e7eaf91-f633-4b6c-a03f-364aff0bd5df', [0, 1, 0]],
 ]
 (w / 'world_behavior_packs.json').write_text(
     json.dumps([{'pack_id': u, 'version': v} for u, v in bps], indent=2) + '\n'

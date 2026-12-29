@@ -3,7 +3,7 @@
 ソロ用ホラー探索・脱出マップのプロトタイプです。
 
 ## ファイル
-- `SUMP7_v0.1.0.mcworld` — ワールド本体（Horror Kit / Escape Kit / Map Logic 同梱）
+- `SUMP7_v0.1.0.mcworld` — ワールド本体（Horror Kit / Escape Kit / Map Logic / 専用ブロック同梱）
 - `world_icon.jpeg` — ワールドアイコン
 - `description-ja.txt` — 説明文
 

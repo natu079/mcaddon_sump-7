@@ -188,15 +188,15 @@ async function build() {
 
     // Emergency lamps set into the ceiling (dim, steady light).
     const lights = [
-      [0, 105, 0], [4, 105, -4], [-4, 105, 4],
-      [-27, 105, 0], [-27, 105, -12], [-24, 105, 4],
-      [27, 105, 0], [24, 105, -5], [30, 105, 5],
-      [-6, 105, -32], [6, 105, -32], [0, 105, -38],
-      [0, 105, 25], [-5, 105, 29], [5, 105, 29],
-      [-12, 105, 0], [-16, 105, 0],
-      [12, 105, 0], [16, 105, 0],
-      [0, 105, -14], [0, 105, -20],
-      [0, 105, 12], [0, 105, 16],
+      [0, 105, 0], [4, 105, -4],
+      [-27, 105, 0], [-27, 105, -12],
+      [27, 105, 0], [24, 105, -5],
+      [-6, 105, -32], [6, 105, -32],
+      [0, 105, 25], [-5, 105, 29],
+      [-12, 105, 0],
+      [12, 105, 0],
+      [0, 105, -14],
+      [0, 105, 12],
     ];
     for (const [x, y, z] of lights) set(dim, x, y, z, "sump7:emergency_lamp");
     // Crates / barrels / small props.
@@ -208,6 +208,7 @@ async function build() {
       [-11, 101, -38, "minecraft:barrel"],
       [10, 101, -27, "minecraft:barrel"],
       [7, 101, 30, "minecraft:barrel"],
+      [-4, 101, -4, "minecraft:crafting_table"],
     ];
     for (const [x, y, z, b] of props) set(dim, x, y, z, b);
     // Floor drains and wet patches.

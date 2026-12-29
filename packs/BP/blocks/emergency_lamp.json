@@ -22,7 +22,7 @@
         "explosion_resistance": 6
       },
       "minecraft:map_color": "#5fae9c",
-      "minecraft:light_emission": 9
+      "minecraft:light_emission": 5
     }
   }
 }

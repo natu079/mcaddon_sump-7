@@ -23,8 +23,10 @@
 - クラフターズコロニー: **公開済み・日英対応版に更新済み** — https://minecraft-mcworld.com/286669/
   - カテゴリ: 統合版ワールド / 脱出・謎解き
   - 記事・サムネイル・mcworldファイル・タグ設定済み
+- Planet Minecraft: **公開済み** — https://www.planetminecraft.com/project/sump-7-the-seventh-sump/
+  - Map / Challenge & Adventure / Bedrock Edition Map、`.mcworld`・スクリーンショット3枚・英語説明文を登録
 - 公式サイト: **更新済み** — official-site `c8d31ac`（Minecraft アドオンコレクションにカード・詳細パネル追加）
-- MCPEDL: **未同期** — ログイン後に CurseForge Import（Project ID 1915825）を実行し、同期確認
+- MCPEDL: **未同期** — CurseForge 審査完了後に CurseForge Import（Project ID 1915825）を実行し、同期確認（Monster Scope は同期済み）
 
 ## 用意するファイル
 

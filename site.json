@@ -10,17 +10,36 @@
   "cardText": "水が迫る閉鎖排水施設「第七排水槽」から脱出するソロ用ホラー探索マップ。3つのブレーカーを復旧し、暗闇に潜む何かを退けてエレベーターで地上へ。",
   "description": "排水ポンプが停止し、水位が上がり続ける地下施設「第七排水槽」を探索するソロ用ホラー探索・脱出マップです。西のポンプ室、東の資料室、北の冷凍倉庫にある3つのブレーカーを復旧し、南のエレベーターから脱出します。暗証番号は施設に残されたメモから見つけ、視界の先だけを照らすフラッシュライトで暗い下水路を進みます。暗闇には「何か」が徘徊しており、ライトの光を当てれば怯んで消えますが、しばらくすると別の場所から再び現れます。奥が霞む霧、暗めの非常灯、立体音響の環境音、近づくほど速まる心音、ブレーカー復旧とともに上がる水位計、そして扉が閉まって上昇するエレベーター演出まで収録。専用の湿った壁・排水タイル・配管・落書きブロックが施設の空気感を形づくります。Minecraft Bedrock 1.26.70 以降に対応し、実験的機能は不要です。",
   "facts": [
-    { "label": "公開", "value": "2026.12" },
-    { "label": "バージョン", "value": "1.0.0" },
-    { "label": "担当", "value": "企画・実装" },
-    { "label": "構成", "value": "Minecraft Bedrock ワールド + 専用ブロック / Script API" },
-    { "label": "配信", "value": "CurseForge / クラフターズコロニー / AORIN / GitHub" }
+    {
+      "label": "公開",
+      "value": "2026.12"
+    },
+    {
+      "label": "バージョン",
+      "value": "1.0.0"
+    },
+    {
+      "label": "担当",
+      "value": "企画・実装"
+    },
+    {
+      "label": "構成",
+      "value": "Minecraft Bedrock ワールド + 専用ブロック / Script API"
+    },
+    {
+      "label": "配信",
+      "value": "CurseForge / クラフターズコロニー / AORIN / GitHub"
+    }
   ],
   "links": [
     {
       "label": "CurseForge で見る",
       "url": "https://www.curseforge.com/minecraft-bedrock/maps/sump-7",
       "primary": true
+    },
+    {
+      "label": "Planet Minecraft で見る",
+      "url": "https://www.planetminecraft.com/project/sump-7-the-seventh-sump/"
     },
     {
       "label": "クラフターズコロニーで見る",
